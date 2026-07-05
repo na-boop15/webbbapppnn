@@ -1769,7 +1769,12 @@ document.getElementById('btnEpubSave').addEventListener('click',async function()
           var hp=htmlPathsAll[hi];
           var hs=await workZip.file(hp).async('string');
           if(hs.indexOf('class="comment"')!==-1||hs.indexOf("class='comment'")!==-1)continue;
-          hs=hs.replace(/\(([^()]{1,200})\)/g,'<span class="comment">($1)</span>');
+          /* HTML 태그·속성값(style="rgb(...)") 안은 건드리지 않고
+             텍스트 노드에 있는 괄호만 span으로 감싼다.
+             [^()<>] 로 꺾쇠도 제외해서 태그 경계를 절대 넘지 못하게 함 */
+          hs=hs.replace(/<[^>]*>|(\([^()<>]{1,200}\))/g,function(m,g){
+            return g?'<span class="comment">'+g+'</span>':m;
+          });
           workZip.file(hp,hs);
           if(hi%20===0)await tick();
         }
