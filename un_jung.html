@@ -157,10 +157,10 @@ hr.div{border:none;border-top:1px solid var(--bd);margin:4px 0;}
 <div class="card">
   <div class="card-hd"><span class="snum">1</span>TXT 파일 선택</div>
   <label class="fpick" id="lblTxt">
-    <input type="file" accept=".txt" id="fileTxt">
+    <input type="file" accept=".txt,.zip,text/plain,application/zip,application/x-zip-compressed" id="fileTxt">
     <div class="fface" id="txtDropZone">
       <div class="ficon">📄</div>
-      <div class="fhint">여기를 탭하거나 <b>TXT 파일</b>을 끌어다 놓으세요</div>
+      <div class="fhint">여기를 탭하거나 <b>TXT 또는 ZIP 파일</b>을 끌어다 놓으세요</div>
     </div>
   </label>
   <div class="badge-ok" id="badgeOk"></div>
@@ -174,6 +174,7 @@ hr.div{border:none;border-top:1px solid var(--bd);margin:4px 0;}
 <div class="card">
   <div class="card-hd"><span class="snum">2</span>챕터 편집</div>
   <div class="ch-meta" id="chMeta"><b>0</b>개 챕터 · <b>0</b>개 포함</div>
+  <div id="metaMatterBox" style="display:none;flex-direction:column;gap:8px;margin-bottom:10px;"></div>
   <div class="ch-toolbar">
     <button class="btn btn-sm" id="btnAll">전체 포함</button>
     <button class="btn btn-sm" id="btnNone">전체 제외</button>
@@ -184,15 +185,16 @@ hr.div{border:none;border-top:1px solid var(--bd);margin:4px 0;}
 
 <div class="card">
   <div class="card-hd"><span class="snum">3</span>책 정보</div>
-  <div class="field"><label>제목</label><input type="text" id="inTitle" placeholder="작품 제목" oninput="updateFilenamePreview()"></div>
-  <div class="field"><label>작가</label><input type="text" id="inAuthor" placeholder="작가 이름" oninput="updateFilenamePreview()"></div>
+  <div class="field"><label>제목</label><input type="text" id="inTitle" placeholder="작품 제목" oninput="this.dataset.userEdited='1';updateFilenamePreview()"></div>
+  <div class="field"><label>작가</label><input type="text" id="inAuthor" placeholder="작가 이름" oninput="this.dataset.userEdited='1';updateFilenamePreview()"></div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
     <div class="field" style="margin-bottom:0;"><label>회차</label><input type="text" id="inEpisode" placeholder="예) 1, 12, 외전1" oninput="updateFilenamePreview()"></div>
     <div style="display:flex;flex-direction:column;gap:5px;">
       <label style="font-size:11px;font-family:'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mu);">완결</label>
       <div class="complete-row">
-        <label><input type="checkbox" id="chkComplete" onchange="updateFilenamePreview()"> 완결작</label>
+        <label><input type="checkbox" id="chkComplete" onchange="this.dataset.userSet='1';updateFilenamePreview()"> 완결작</label>
       </div>
+      <div id="completeEvidence" style="font-size:10px;color:var(--mu);font-family:'DM Mono',monospace;"></div>
     </div>
   </div>
   <div class="filename-preview" id="filenamePreviewBox">
@@ -217,6 +219,7 @@ hr.div{border:none;border-top:1px solid var(--bd);margin:4px 0;}
         <input type="file" accept="image/*" id="fileImg">
         <div class="fface" style="padding:10px 12px;"><div class="fhint"><b>이미지 파일</b> 선택</div></div>
       </label>
+      <button class="btn btn-sm" id="btnCoverSearch">🔍 표지 구글 검색</button>
       <button class="btn btn-sm btn-d" id="btnClearCover">표지 제거</button>
     </div>
   </div>
@@ -265,19 +268,19 @@ hr.div{border:none;border-top:1px solid var(--bd);margin:4px 0;}
     </div>
     <hr class="div">
     <div class="slider-row">
-      <div class="tog-info"><div class="tl">챕터 제목 위 여백</div><div class="td">margin-top: <b id="lblMT">3</b>em</div></div>
-      <input type="range" id="slMT" min="0" max="10" step="0.5" value="3" class="rng">
-      <input type="number" id="slMTNum" min="0" max="10" step="0.5" value="3" class="num-input">
+      <div class="tog-info"><div class="tl">챕터 제목 위 여백</div><div class="td">margin-top: <b id="lblMT">1.5</b>em</div></div>
+      <input type="range" id="slMT" min="0" max="10" step="0.5" value="1.5" class="rng">
+      <input type="number" id="slMTNum" min="0" max="10" step="0.5" value="1.5" class="num-input">
     </div>
     <div class="slider-row">
-      <div class="tog-info"><div class="tl">챕터 제목 아래 여백</div><div class="td">margin-bottom: <b id="lblMB">3</b>em</div></div>
-      <input type="range" id="slMB" min="0" max="10" step="0.5" value="3" class="rng">
-      <input type="number" id="slMBNum" min="0" max="10" step="0.5" value="3" class="num-input">
+      <div class="tog-info"><div class="tl">챕터 제목 아래 여백</div><div class="td">margin-bottom: <b id="lblMB">6</b>em</div></div>
+      <input type="range" id="slMB" min="0" max="10" step="0.5" value="6" class="rng">
+      <input type="number" id="slMBNum" min="0" max="10" step="0.5" value="6" class="num-input">
     </div>
     <div class="slider-row">
-      <div class="tog-info"><div class="tl">챕터 제목 폰트 크기</div><div class="td">font-size: <b id="lblFS">1.15</b>em</div></div>
-      <input type="range" id="slFS" min="0.8" max="2.0" step="0.05" value="1.15" class="rng">
-      <input type="number" id="slFSNum" min="0.8" max="2.0" step="0.05" value="1.15" class="num-input">
+      <div class="tog-info"><div class="tl">챕터 제목 폰트 크기</div><div class="td">font-size: <b id="lblFS">1.1</b>em</div></div>
+      <input type="range" id="slFS" min="0.8" max="2.0" step="0.05" value="1.1" class="rng">
+      <input type="number" id="slFSNum" min="0.8" max="2.0" step="0.05" value="1.1" class="num-input">
     </div>
   </div>
 </div>
@@ -373,6 +376,7 @@ hr.div{border:none;border-top:1px solid var(--bd);margin:4px 0;}
           <label for="ckBody">직접 수정하기</label>
           <span class="ep-default-badge" id="bodyDefaultBadge">미체크 = 원본 값 유지</span>
         </div>
+        <div id="detectedCssInfo" style="display:none;font-size:10.5px;line-height:1.5;margin-top:6px;color:var(--mu);"></div>
         <div id="bodyControls" style="display:none;flex-direction:column;gap:9px;margin-top:6px;">
           <div class="ep-row">
             <span class="ep-lbl">좌우 마진</span>
@@ -408,6 +412,8 @@ hr.div{border:none;border-top:1px solid var(--bd);margin:4px 0;}
       <!-- ② 챕터 제목 h3 -->
       <div class="ep-section">
         <div class="ep-sec-title">챕터 제목 (h1~h4 자동 감지)</div>
+        <div id="detectedTitleInfo" style="display:none;font-size:10.5px;line-height:1.6;margin:2px 0 6px;color:var(--mu);"></div>
+        <button type="button" id="btnFillH3FromOrig" style="display:none;margin:0 0 8px;background:var(--s2);border:1.5px solid var(--bd);border-radius:6px;color:var(--tx);font-size:11.5px;padding:5px 10px;cursor:pointer;">원본 값을 슬라이더에 넣기</button>
         <!-- 색상 체크박스 -->
         <div class="ep-ck-row">
           <input type="checkbox" id="ckH3Color">
@@ -474,6 +480,11 @@ hr.div{border:none;border-top:1px solid var(--bd);margin:4px 0;}
           <input type="checkbox" id="ckScColor">
           <label for="ckScColor">색상 직접 지정</label>
           <span class="ep-default-badge" id="scColorBadge">원본 색상 유지</span>
+        </div>
+        <div class="ep-ck-row">
+          <input type="checkbox" id="ckScOrigColor" disabled>
+          <label for="ckScOrigColor">원본 제목 색상 사용</label>
+          <span class="ep-default-badge" id="scOrigColorBadge" style="display:inline-block;">EPUB을 불러오면 감지돼요</span>
         </div>
         <div id="scColorControls" style="display:none;margin-top:4px;">
           <div class="ep-row">
@@ -562,6 +573,31 @@ hr.div{border:none;border-top:1px solid var(--bd);margin:4px 0;}
         </div>
       </div>
 
+      <!-- ⑤-2 첫 줄 들여쓰기 -->
+      <div class="ep-section">
+        <div class="ep-sec-title">첫 줄 들여쓰기</div>
+        <div id="indentAlertBox" style="display:none;margin-bottom:8px;padding:8px 12px;background:#fff8e8;border:1px solid #e0c060;border-radius:8px;font-size:12px;color:var(--wn);line-height:1.5;">
+          ⚠ 본문에 첫 줄 들여쓰기가 없는 것 같습니다.
+        </div>
+        <div class="ep-ck-row">
+          <input type="checkbox" id="ckIndentAdd">
+          <label for="ckIndentAdd">첫 줄 들여쓰기 적용</label>
+          <span class="ep-default-badge" id="indentDefaultBadge">미체크 = 원본 유지</span>
+        </div>
+        <div id="indentControls" style="display:none;flex-direction:column;gap:9px;margin-top:6px;">
+          <div class="ep-row">
+            <span class="ep-lbl">들여쓰기 크기</span>
+            <input type="range" id="epIndent" min="0.5" max="3" step="0.1" value="1" class="ep-rng">
+            <input type="number" id="epIndentNum" min="0.5" max="3" step="0.1" value="1" class="num-input">
+            <span class="ep-val" id="lblEpIndent">1em</span>
+          </div>
+          <div style="padding:8px 12px;background:var(--surf);border-radius:6px;border:1px solid var(--bd);">
+            <p id="epIndentPreview" style="margin:0;font-size:13px;line-height:1.75;color:#222;text-indent:1em;">그녀는 조용히 문을 열고 들어섰다. 방 안은 어둡고 고요했다.</p>
+          </div>
+          <div style="font-size:10.5px;color:var(--mu);line-height:1.5;">※ 본문 &lt;p&gt; 태그에 text-indent를 적용해요. 이미 들여쓰기가 있는 원본에 겹쳐 적용하면 과하게 들여써질 수 있으니 주의하세요.</div>
+        </div>
+      </div>
+
       <!-- ⑥ 빈 줄(공백 단락) 간격 -->
       <div class="ep-section">
         <div class="ep-sec-title">빈 줄(공백 단락) 간격</div>
@@ -604,6 +640,16 @@ hr.div{border:none;border-top:1px solid var(--bd);margin:4px 0;}
         </div>
       </div>
 
+      <div class="ep-sec">
+        <div class="ep-sec-title">깨진 이미지 링크</div>
+        <div style="font-size:10.5px;color:var(--mu);line-height:1.5;margin-bottom:6px;">대소문자 불일치 등으로 실제 파일과 경로가 어긋나 안 뜨는 이미지(표지 포함)를 찾아서, 같은 파일이 다른 경로/대소문자로 존재하면 그쪽으로 연결하고, 아예 없으면 태그를 삭제해요.</div>
+        <div class="ep-ck-row">
+          <input type="checkbox" id="ckFixImg" checked>
+          <label for="ckFixImg">깨진 이미지 경로 자동 복구</label>
+          <span class="ep-default-badge">기본 체크됨</span>
+        </div>
+      </div>
+
     </div>
   </div>
     <button class="btn btn-p" id="btnEpubSave" disabled>수정된 EPUB 저장하기</button>
@@ -631,13 +677,16 @@ hr.div{border:none;border-top:1px solid var(--bd);margin:4px 0;}
 <script>
 'use strict';
 var rawCh=[],chOrd=[],excl=new Set(),coverData=null,dragSrc=null;
-var CH_RE=/^(프롤로그[^\n]*|에필로그[^\n]*|후일담[^\n]*|[<\[(「【]?\s*제?\s*0*\d{1,4}\s*[화장][>\])」】]?(?=[\s\.\,\!\?\:\;\-\~\(\[\n]|$)[^\n]*|EP\.?\s*0*\d+[^\n]*|Episode\s+0*\d+[^\n]*|#\d+[^\n]*|특별외전[^\n]*|외전\s*\d*[^\n]*|외전$|번외\s*\d*\s*(?:\(\s*\d+\s*\))?[^\n]*)/igm;
+var CH_RE=/^[ \t]*(프롤로그[^\n]*|에필로그[^\n]*|후일담[^\n]*|[<\[(「【]?\s*제?\s*0*\d{1,4}\s*[화장][>\])」】]?(?=[\s\.\,\!\?\:\;\-\~\(\[\n]|$)[^\n]*|EP\.?\s*0*\d+[^\n]*|Episode\s+0*\d+[^\n]*|#\d+[^\n]*|0*\d{1,4}\s*[.\)]\s*(?:번외|외전|특별외전)\d*[^\n]*|특별외전[^\n]*|외전\s*\d*[^\n]*|외전$|번외\s*\d*\s*(?:\(\s*\d+\s*\))?[^\n]*)/igm;
 var SCENE_RE=/^\s*(\*+\s*){3,}\s*$/;
 
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function tick(){return new Promise(function(r){setTimeout(r,0);});}
 function toast(msg,type){var el=document.getElementById('toast');el.textContent=msg;el.className='toast show'+(type?' '+type:'');clearTimeout(el._t);el._t=setTimeout(function(){el.className='toast';},2800);}
-function num(t){if(/^(번외|외전|특별외전|후일담|에필로그)/i.test(t.trim()))return null;if(/^프롤로그/i.test(t.trim()))return 0;var m=t.match(/\d+/);return m?parseInt(m[0]):null;}
+function num(t){if(/^(번외|외전|특별외전|후일담|에필로그)/i.test(t.trim()))return null;if(/^프롤로그/i.test(t.trim()))return 0;
+  // '2권 15화'처럼 권/화가 함께 있으면 화(챕터) 쪽 숫자를 우선 사용 (권 번호로 오인해 누락 오탐되는 것 방지)
+  var mUnit=t.match(/(\d+)\s*(화|장|회|편)/);if(mUnit)return parseInt(mUnit[1]);
+  var m=t.match(/\d+/);return m?parseInt(m[0]):null;}
 
 function parseCh(text){
   var ms=Array.from(text.matchAll(CH_RE));
@@ -682,6 +731,148 @@ function askDup(n){
     document.getElementById('modalKeep').onclick=function(){ov.classList.remove('open');resolve('keep');};
     document.getElementById('modalOver').onclick=function(){ov.classList.remove('open');resolve('over');};
   });
+}
+
+// ══════════════════════════════════════════════════════════════
+// [추가 기능] 파일명에서 제목/저자 자동 추출 (간이 버전)
+// ══════════════════════════════════════════════════════════════
+var META_TAGS='로판|현판|무협지|무협|판무|선협|판타지|로맨스|퓨전판타지|퓨전|라노벨|라이트노벨|대체역사|게임판타지|아포칼립스|아카데미|헌터물|헌터|회귀물|빙의물|환생물|시스템물|드라마|미스터리|스릴러|호러|SF|BL|GL|백합|텍본|정발|정식발매|리디북스|리디|조아라|문피아|카카오페이지|네이버시리즈|노벨피아|이북|이펍';
+function isAgeOrRatingTag(s){
+  var t=(s||'').trim();
+  return /^\d+\s*세(?:이상)?$/.test(t)||/^\d+\+?\s*금$/.test(t)||/^(청불|청소년이용불가|전체이용가|전연령|모든연령|성인전용|성인물|성인|성년|미성년|R\d+)$/i.test(t)||/^\d+\+?$/.test(t);
+}
+function detectTitleAuthorFromFilename(filename){
+  var name=String(filename||'').normalize('NFC').replace(/\.(txt|html?|xhtml|zip|epub)$/i,'');
+  name=name.replace(/^\s*[\[\(<【]?\s*(?:공유\s*금지|공금|유출\s*금지|외부\s*유출\s*금지|배포\s*금지)\s*[\]\)>】]?[_\s-]+/i,'');
+  name=name.replace(/[_\s-]+(?:공유\s*금지|공금|유출\s*금지|배포\s*금지)\s*$/i,'');
+  var tagRun='(?:'+META_TAGS+')(?:[_\\s-]+(?:'+META_TAGS+'))*';
+  name=name.replace(new RegExp('^[_\\s-]*'+tagRun+'[_\\s-]+','i'),'');
+  name=name.replace(new RegExp('[_\\s-]+'+tagRun+'\\s*$','i'),'');
+  name=name.replace(/\s*[\(\[]?\s*(?:완결|完結|끝)\s*[\)\]]?\s*$/,'').trim();
+  name=name.replace(/\s*\d+\s*(?:권|화|부|장)\s*[\(\[]?\s*(?:완결|완|完)?\s*[\)\]]?\s*$/,'').trim();
+  name=name.replace(/_/g,' ').replace(/\s+/g,' ').trim();
+  var title='',author='';
+  var bracketHead=name.match(/^\[([^\]]{1,15})\]\s*(.+)$/);
+  var bracketTail=name.match(/^(.+?)\s*\[([^\]]{1,15})\]\s*$/);
+  var dashSplit=name.match(/^(.+?)\s*-\s*([^\s]{1,12})/);
+  if(bracketHead&&!isAgeOrRatingTag(bracketHead[1])){
+    author=bracketHead[1].trim();title=bracketHead[2].trim();
+  }else if(bracketTail&&!isAgeOrRatingTag(bracketTail[2])){
+    author=bracketTail[2].trim();title=bracketTail[1].trim();
+  }else if(dashSplit&&!isAgeOrRatingTag(dashSplit[2])&&!/^\d+$/.test(dashSplit[2].trim())){
+    title=dashSplit[1].trim();author=dashSplit[2].trim();
+  }else{
+    title=name;
+  }
+  title=title.replace(/\s*\d+\s*(?:권|화|부|장)\s*(?:완결|완|完)?\s*$/,'').trim();
+  title=title.replace(/\s*[-~∼]?\s*\d+\s*[-~∼]\s*\d+\s*(?:권|화|장)?\s*(?:완결|완|完)?\s*$/,'').trim();
+  return{title:title,author:author};
+}
+function applyAutoTitleAuthor(filename){
+  var titleEl=document.getElementById('inTitle'),authorEl=document.getElementById('inAuthor');
+  if(!titleEl||!authorEl)return;
+  if(titleEl.dataset.userEdited==='1'&&authorEl.dataset.userEdited==='1')return;
+  var r=detectTitleAuthorFromFilename(filename);
+  if(titleEl.dataset.userEdited!=='1'&&r.title)titleEl.value=r.title;
+  if(authorEl.dataset.userEdited!=='1'&&r.author)authorEl.value=r.author;
+  updateFilenamePreview();
+}
+
+// ══════════════════════════════════════════════════════════════
+// [추가 기능] 본문 앞/뒤에 섞인 작가·제목·역자 등 메타정보 감지
+// ══════════════════════════════════════════════════════════════
+var BACK_META_RE=/(?:^|\n)[ \t]*(?:원제|저자|역자|번역|출판사|정가|ISBN|장르|발행)[ \t]*[:：][^\n]*(?:\n[ \t]*(?:원제|저자|역자|번역|출판사|정가|ISBN|장르|발행)[ \t]*[:：][^\n]*)*[ \t\r\n]*$/i;
+
+function detectAndShowMetaMatter(text){
+  var box=document.getElementById('metaMatterBox');
+  if(!box)return;
+  box.innerHTML='';box.style.display='none';
+  if(!rawCh.length)return;
+  var firstIdx=text.search(CH_RE);
+  var frontRaw=firstIdx>0?text.slice(0,firstIdx).trim():'';
+  var lastCh=rawCh[rawCh.length-1];
+  var backM=lastCh.content.match(BACK_META_RE);
+  var backRaw=backM?backM[0].trim():'';
+  if(!frontRaw&&!backRaw)return;
+  var firstOrigContent=rawCh[0].content;
+  var lastFullContent=lastCh.content;
+  var lastStrippedContent=backM?lastCh.content.slice(0,backM.index).trim():lastCh.content;
+  if(backRaw)lastCh.content=lastStrippedContent; // 기본: 뒤쪽 메타정보는 자동으로 제거
+  function row(label,sample,checked,onToggle){
+    var wrap=document.createElement('div');
+    wrap.style.cssText='padding:8px 12px;background:#fff8e8;border:1px solid #e0c060;border-radius:8px;font-size:12px;color:var(--wn);line-height:1.5;';
+    var short=sample.length>80?sample.slice(0,80)+'…':sample;
+    wrap.innerHTML='<div style="display:flex;align-items:flex-start;gap:8px;">'
+      +'<input type="checkbox" style="margin-top:2px;flex-shrink:0;">'
+      +'<div style="flex:1;"><b>'+label+'</b><br><span style="opacity:.8;white-space:pre-wrap;">'+esc(short)+'</span></div>'
+      +'</div>';
+    var ck=wrap.querySelector('input');ck.checked=checked;
+    ck.addEventListener('change',function(){onToggle(ck.checked);});
+    return wrap;
+  }
+  if(frontRaw){
+    box.appendChild(row('본문 시작 전에 있던 내용 (자동 제외됨)',frontRaw,true,function(remove){
+      rawCh[0].content=remove?firstOrigContent:(frontRaw+'\n\n'+firstOrigContent);
+    }));
+  }
+  if(backRaw){
+    box.appendChild(row('마지막 챕터 끝에 붙어있던 내용 (제거됨)',backRaw,true,function(remove){
+      lastCh.content=remove?lastStrippedContent:lastFullContent;
+    }));
+  }
+  box.style.display='flex';
+}
+
+// ══════════════════════════════════════════════════════════════
+// [추가 기능] 완결 여부 자동 감지
+// ══════════════════════════════════════════════════════════════
+function detectCompletionAuto(filename,chapters){
+  var evidence=[];
+  var nameMarker=/(완결|完結|完|\(완\)|\(完\)|-완-|_완_|끝)\s*(\.\w+)?$/;
+  if(filename&&nameMarker.test(String(filename).replace(/\.\w+$/,'').trim()))evidence.push('파일명');
+  if(chapters&&chapters.length){
+    var lastCh=chapters[chapters.length-1];
+    var lines=(lastCh.content||'').split('\n').map(function(l){return l.trim();}).filter(Boolean);
+    var tail=lines.slice(-40);
+    var strongRe=/^(완|끝|完|完\.|끝\.|완결|完結|<完>|<끝>|<완>|\(完\)|\(완\)|\(끝\)|[-—–─]\s*(완|完|완결|끝)\s*[-—–─])$/;
+    if(tail.some(function(l){return strongRe.test(l);}))evidence.push('본문 마지막');
+  }
+  return{isComplete:evidence.length>0,evidence:evidence};
+}
+function applyAutoCompletion(filename,chapters){
+  var chk=document.getElementById('chkComplete');
+  var ev=document.getElementById('completeEvidence');
+  if(!chk)return;
+  var r=detectCompletionAuto(filename,chapters);
+  if(chk.dataset.userSet!=='1')chk.checked=r.isComplete;
+  if(ev)ev.textContent=(chk.checked&&r.evidence.length)?('(근거: '+r.evidence.join(', ')+')'):'';
+  updateFilenamePreview();
+}
+
+// ══════════════════════════════════════════════════════════════
+// [추가 기능] 표지 구글 이미지 검색
+// ══════════════════════════════════════════════════════════════
+function openCoverGoogleSearch(){
+  var title=(document.getElementById('inTitle').value||'').trim();
+  var author=(document.getElementById('inAuthor').value||'').trim();
+  var q=title&&author?(title+' '+author+' 표지'):title?(title+' 표지'):author?(author+' 책 표지'):'';
+  if(!q){toast('제목이나 작가를 먼저 입력해주세요','err');return;}
+  window.open('https://www.google.com/search?q='+encodeURIComponent(q)+'&tbm=isch','_blank');
+}
+
+// ══════════════════════════════════════════════════════════════
+// [추가 기능] 간이 EPUB 유효성 체크 (생성 직전 실행)
+// ══════════════════════════════════════════════════════════════
+function validateEpubBeforeBuild(chapters,title,coverData){
+  var warnings=[];
+  if(!title||title==='ebook')warnings.push('제목이 입력되지 않았습니다.');
+  if(!coverData)warnings.push('표지 이미지가 없습니다.');
+  if(!chapters.length)warnings.push('포함된 챕터가 없습니다.');
+  var emptyChs=chapters.filter(function(ch){return!ch.content||ch.content.trim().length<5;});
+  if(emptyChs.length)warnings.push('본문이 비어있는 챕터가 '+emptyChs.length+'개 있습니다: '+emptyChs.slice(0,3).map(function(ch){return ch.title;}).join(', ')+(emptyChs.length>3?' 외':''));
+  var miss=getMiss(chapters);
+  if(miss.length)warnings.push('회차 누락 의심: '+miss.slice(0,10).join(', ')+'화'+(miss.length>10?' 외':''));
+  return warnings;
 }
 function getMiss(chs){
   var ns=chs.map(function(c){return c.number;}).filter(function(n){return n!==null&&n>0;}).sort(function(a,b){return a-b;});
@@ -758,18 +949,63 @@ async function loadChaptersFromText(text,displayName){
   if(autoDup>0)toast(autoDup+'개 동일 중복 회차 자동 제거됨','wrn');
   rem.sort(function(a,b){return b-a;}).forEach(function(i){final.splice(i,1);});
   rawCh=final;chOrd=final.map(function(_,i){return i;});excl=new Set();
+  detectAndShowMetaMatter(text);
   var miss=getMiss(final);
   var badge=document.getElementById('badgeOk');badge.style.display='block';
   badge.textContent='✓ '+displayName+'  ·  '+final.length+'개 챕터'+(miss.length?'\n⚠ 누락 회차: '+miss.join(', ')+'화':'');
-  if(!document.getElementById('inTitle').value)document.getElementById('inTitle').value=displayName.replace(/\.txt$/i,'');
+  if(displayName!=='붙여넣은 텍스트')applyAutoTitleAuthor(displayName);
+  applyAutoCompletion(displayName,final);
   document.getElementById('btnBuild').disabled=false;
   render();toast(final.length+'개 챕터 로드됨','ok');
   return true;
 }
 
+/* ZIP 안의 TXT 읽기 — 여러 개면 파일명 순(숫자 자연 정렬)으로 이어붙인다 */
+function decodeTxtBytes(buf){
+  try{return new TextDecoder('utf-8',{fatal:true}).decode(buf);}
+  catch(e){
+    try{return new TextDecoder('euc-kr').decode(buf);}
+    catch(e2){return new TextDecoder('utf-8').decode(buf);}
+  }
+}
+async function readTxtFromZip(file){
+  var zip=await JSZip.loadAsync(file,{decodeFileName:function(bytes){
+    var u=(bytes instanceof Uint8Array)?bytes:new Uint8Array(bytes);
+    try{return new TextDecoder('utf-8',{fatal:true}).decode(u);}
+    catch(e){try{return new TextDecoder('euc-kr').decode(u);}catch(e2){return new TextDecoder('utf-8').decode(u);}}
+  }});
+  var entries=[];
+  zip.forEach(function(path,entry){
+    if(entry.dir)return;
+    if(!/\.txt$/i.test(path))return;
+    if(/(^|\/)__MACOSX\//.test(path)||/(^|\/)\._/.test(path))return;
+    entries.push({path:path,entry:entry});
+  });
+  entries.sort(function(a,b){return a.path.localeCompare(b.path,'ko',{numeric:true});});
+  var texts=[];
+  for(var i=0;i<entries.length;i++){
+    var buf=await entries[i].entry.async('uint8array');
+    texts.push(decodeTxtBytes(buf).replace(/\r\n?/g,'\n'));
+  }
+  return{count:entries.length,text:texts.join('\n\n')};
+}
+
 document.getElementById('fileTxt').addEventListener('change',async function(){
   var f=this.files[0];if(!f)return;
-  if(!f.name.toLowerCase().endsWith('.txt')){toast('TXT 파일만 가능합니다','err');return;}
+  var lower=f.name.toLowerCase();
+  if(lower.endsWith('.zip')){
+    try{
+      var z=await readTxtFromZip(f);
+      if(!z.count){toast('ZIP 안에 TXT 파일이 없습니다','err');return;}
+      if(!z.text.trim()){toast('ZIP 안 TXT 내용이 비어 있습니다','err');return;}
+      var ok=await loadChaptersFromText(z.text,f.name);
+      if(ok&&z.count>1)toast('ZIP 안 TXT '+z.count+'개를 이어붙였어요','ok');
+    }catch(ex){
+      toast('ZIP 읽기 실패: '+(ex&&ex.message?ex.message:ex),'err');
+    }
+    return;
+  }
+  if(!lower.endsWith('.txt')){toast('TXT 또는 ZIP 파일만 가능합니다','err');return;}
   var reader=new FileReader();
   reader.onerror=function(){toast('파일 읽기 실패','err');};
   reader.onload=async function(e){
@@ -801,6 +1037,7 @@ document.getElementById('fileImg').addEventListener('change',function(){
   r.readAsDataURL(f);
 });
 document.getElementById('btnClearCover').addEventListener('click',function(){coverData=null;document.getElementById('cthumb').innerHTML='📖';toast('표지 제거됨');});
+document.getElementById('btnCoverSearch').addEventListener('click',openCoverGoogleSearch);
 
 document.getElementById('slMT').addEventListener('input',function(){document.getElementById('lblMT').textContent=this.value;});
 document.getElementById('slMB').addEventListener('input',function(){document.getElementById('lblMB').textContent=this.value;});
@@ -857,6 +1094,12 @@ function updateFilenamePreview(){
 async function buildEpub(){
   var chs=chOrd.filter(function(i){return!excl.has(i);}).map(function(i){return rawCh[i];});
   if(!chs.length){toast('포함된 챕터가 없습니다','err');return;}
+  var titleForValidate=document.getElementById('inTitle').value.trim()||'ebook';
+  var warnings=validateEpubBeforeBuild(chs,titleForValidate,coverData);
+  if(warnings.length){
+    var msg='다음 사항을 확인해주세요:\n\n・'+warnings.join('\n・')+'\n\n그래도 계속 생성할까요?';
+    if(!confirm(msg))return;
+  }
   var btn=document.getElementById('btnBuild');btn.disabled=true;btn.textContent='생성 중...';
   prog(5,'초기화...');await tick();
   try{
@@ -983,6 +1226,24 @@ async function detectTitleHr(zip){
   return false;
 }
 
+/* 본문(p)에 첫 줄 들여쓰기(text-indent)가 이미 적용돼 있는지 감지 —
+   CSS 파일들과, 만일을 대비해 xhtml 인라인 style까지 훑어서 text-indent 선언이
+   하나도 없으면 "들여쓰기 없음"으로 판단한다. 값이 0이어도 원작자가 의도적으로
+   설정한 것일 수 있으니 존재 여부만 본다(hr 감지와 동일한 방식). */
+async function detectNoIndent(zip){
+  var cssFiles=Object.keys(zip.files).filter(function(p){return/\.css$/i.test(p);});
+  for(var i=0;i<cssFiles.length;i++){
+    var ctxt=await zip.file(cssFiles[i]).async('string');
+    if(/text-indent\s*:/i.test(ctxt))return false;
+  }
+  var files=Object.keys(zip.files).filter(function(p){return/\.(xhtml|html|htm)$/i.test(p)&&!/cover|title|nav/i.test(p);});
+  for(var j=0;j<Math.min(files.length,5);j++){
+    var htxt=await zip.file(files[j]).async('string');
+    if(/text-indent\s*:/i.test(htxt))return false;
+  }
+  return true;
+}
+
 /* 본문 단락(<p>)을 감싸는 가장 바깥 div의 class 감지 — body에 직접 줄높이를 줘도
    .aegix 같은 래퍼 class가 더 높은 우선순위로 줄높이를 따로 갖고 있는 EPUB을 위함 */
 function detectContentWrapClass(html){
@@ -1002,9 +1263,89 @@ function detectTitleStructure(html){
   var re=/<div[^>]+class=["']([^"']*header[^"']*)["'][^>]*>[\s\S]{0,300}?<h([1-4])\b/i;
   var m=html.match(re);
   if(m)return{boxClasses:m[1].split(/\s+/).filter(Boolean),tag:'h'+m[2]};
-  /* header류 박스를 못 찾았으면 본문에서 첫 heading 태그만이라도 찾아서 사용한다 */
-  var m2=html.match(/<h([1-4])\b/i);
-  return{boxClasses:[],tag:m2?('h'+m2[1]):'h3'};
+  /* header류 박스를 못 찾았으면 본문에서 heading 태그를 찾되, 실제 텍스트가 들어있는
+     것만 인정한다. 일부 EPUB(카카오페이지류)은 <h1 class="mainTitle" title="..."></h1>처럼
+     내용은 비어있고 title 속성만 있는 챕터 시작 마커용 h태그를 쓰는데, 이걸 "제목"으로
+     오인식하면 여백/정렬 설정이 화면에 안 보이는 태그에 적용되어 정작 눈에 보이는
+     제목(보통 별도 p 안의 굵은 글씨)은 그대로 두고 엉뚱한 위치에 빈 공간만 생긴다. */
+  var hRe=/<h([1-4])\b[^>]*>([\s\S]*?)<\/h\1>/gi;
+  var hm;
+  while((hm=hRe.exec(html))!==null){
+    var innerText=hm[2].replace(/<[^>]+>/g,'').replace(/&nbsp;|\u00a0/g,'').trim();
+    if(innerText)return{boxClasses:[],tag:'h'+hm[1]};
+  }
+  return{boxClasses:[],tag:null};
+}
+
+/* h1~h4가 전부 내용 없는 마커용 태그뿐일 때, 그 마커 바로 뒤에 실제로 화면에
+   표시되는 제목(굵은 글씨 문단)이 있는지 확인한다. 카카오페이지류 EPUB에서
+   <h1 class="mainTitle" title="..."></h1> 다음에 이미지·빈 줄을 거쳐
+   <p class="normal"><b>218화 ...</b></p> 형태로 진짜 제목이 오는 패턴. */
+function detectVisibleTitleAfterEmptyHeading(html){
+  var hm=html.match(/<h[1-4]\b[^>]*>\s*<\/h[1-4]>/i);
+  if(!hm)return false;
+  var rest=html.slice(hm.index+hm[0].length,hm.index+hm[0].length+3000);
+  return /<p\b[^>]*>(?:(?!<\/p>)[\s\S])*?<b\b/i.test(rest);
+}
+
+/* 빈 마커 heading 뒤, 실제로 보이는 제목 영역을 하나의 블록으로 묶는다.
+   회차 제목 위에 아이콘 이미지(<div><img/></div>)가 있는 책은 이미지+제목을 함께
+   묶어서, "제목 위/아래 여백" 설정이 이미지와 제목 문단 사이가 아니라 이미지 위/
+   제목 아래에 정확히 적용되도록 한다. 이미지가 없으면 제목 문단만 묶는다. */
+function wrapChapterTitleBlock(html){
+  if(/class="[^"]*epChapTitleBlock/i.test(html))return null; // 이미 처리됨
+  var hm=html.match(/<h[1-4]\b[^>]*>\s*<\/h[1-4]>/i);
+  if(!hm)return null;
+  var startSearch=hm.index+hm[0].length;
+  var win=html.slice(startSearch,startSearch+3000);
+  var imgDivRe=/<div\b[^>]*>\s*<img\b[^>]*\/?>\s*<\/div>/i;
+  var titleRe=/<p\b[^>]*>(?:(?!<\/p>)[\s\S])*?<b\b(?:(?!<\/p>)[\s\S])*?<\/p>/i;
+  var imgM=imgDivRe.exec(win);
+  var titleM=titleRe.exec(win);
+  if(!titleM)return null;
+  var blockStart=(imgM&&imgM.index<titleM.index)?startSearch+imgM.index:startSearch+titleM.index;
+  var blockEnd=startSearch+titleM.index+titleM[0].length;
+  return html.slice(0,blockStart)+'<div class="epChapTitleBlock">'+html.slice(blockStart,blockEnd)+'</div>'+html.slice(blockEnd);
+}
+
+/* 제목 박스(예: .chapter-header)를 직접 찾아서, 그 안에 수동 여백용으로 넣어둔
+   <br/>들을 지운다. (실제 제목 h태그 안의 내용은 건드리지 않음)
+   div 중첩을 depth로 세어 실제 바깥쪽 div의 닫는 태그를 정확히 찾는다. */
+function stripTitleBoxBrs(html,boxClasses){
+  if(!boxClasses||!boxClasses.length)return null;
+  var outerCls=boxClasses[0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  var openRe=new RegExp('<div\\b[^>]*class=["\'][^"\']*\\b'+outerCls+'\\b[^"\']*["\'][^>]*>','i');
+  var openM=openRe.exec(html);
+  if(!openM)return null;
+  var pos=openM.index+openM[0].length;
+  var depth=1;
+  var tagRe=/<div\b[^>]*>|<\/div>/gi;
+  tagRe.lastIndex=pos;
+  var m,endPos=-1;
+  while((m=tagRe.exec(html))){
+    if(m[0].toLowerCase()==='</div>'){
+      depth--;
+      if(depth===0){endPos=m.index;break;}
+    }else{
+      depth++;
+    }
+  }
+  if(endPos<0)return null;
+  var blockStart=openM.index+openM[0].length;
+  var block=html.slice(blockStart,endPos);
+  /* 실제 heading 태그(h1~h4) 안쪽 내용은 보존하고, 그 밖의 <br/>만 제거 */
+  var hInner=/<h[1-4]\b[^>]*>[\s\S]*?<\/h[1-4]>/i;
+  var hm2=hInner.exec(block);
+  var newBlock;
+  if(hm2){
+    var before=block.slice(0,hm2.index).replace(/<br\s*\/?>/gi,'');
+    var after=block.slice(hm2.index+hm2[0].length).replace(/<br\s*\/?>/gi,'');
+    newBlock=before+hm2[0]+after;
+  }else{
+    newBlock=block.replace(/<br\s*\/?>/gi,'');
+  }
+  if(newBlock===block)return null;
+  return html.slice(0,blockStart)+newBlock+html.slice(endPos);
 }
 
 async function parseTocEntries(zip){
@@ -1304,6 +1645,321 @@ function switchTab(t){
 ════════════════════════════ */
 var epubZip=null,epubFilename='';
 
+/* 실제 챕터 xhtml이 <link>로 참조하는 CSS를 찾는다.
+   (style.css/stylesheet.css라는 이름이 아니어도, 예: css/ui.css 등도 찾아낸다) */
+async function findCssInZip(zip){
+  var candidates=[];
+  zip.forEach(function(p){
+    if(/\.(xhtml|html|htm)$/i.test(p)&&!/cover|title|nav/i.test(p))candidates.push(p);
+  });
+  /* 첫 파일을 무조건 쓰면 판권/작품소개 페이지(book.info.xhtml 등)가 zip 순서상
+     먼저 나오는 경우, 실제 챕터 구조(예: .chapter-header 박스)를 못 보고 엉뚱한
+     페이지로 제목/래퍼 class를 감지하게 된다. 앞쪽 후보 몇 개를 미리 읽어서
+     본문 글자 수가 가장 많은 파일(=진짜 챕터일 가능성이 높은 파일)을 고른다. */
+  var sampleHtmlPath=null,sampleHtml='',bestLen=-1;
+  var checkCount=Math.min(candidates.length,8);
+  for(var i=0;i<checkCount;i++){
+    var h='';
+    try{h=await zip.file(candidates[i]).async('string');}catch(e){continue;}
+    var textLen=h.replace(/<[^>]+>/g,'').trim().length;
+    if(textLen>bestLen){bestLen=textLen;sampleHtml=h;sampleHtmlPath=candidates[i];}
+  }
+  var cssPath=null;
+  if(sampleHtmlPath){
+    var linkM=sampleHtml.match(/<link[^>]+href=["']([^"']+\.css)["']/i);
+    if(linkM){
+      var baseDir=sampleHtmlPath.substring(0,sampleHtmlPath.lastIndexOf('/')+1);
+      try{
+        var resolved=new URL(linkM[1],'https://x/'+baseDir).pathname.replace(/^\//,'');
+        if(zip.file(resolved))cssPath=resolved;
+      }catch(e){}
+    }
+  }
+  if(!cssPath){
+    zip.forEach(function(rp){if(/\.css$/i.test(rp)&&!cssPath)cssPath=rp;});
+  }
+  var css='';
+  if(cssPath)css=await zip.file(cssPath).async('string');
+  return {cssPath:cssPath,css:css,sampleHtmlPath:sampleHtmlPath,sampleHtml:sampleHtml};
+}
+
+/* css 텍스트에서 body의 line-height/좌우마진, p의 위/아래 마진(em 단위)을 감지 */
+/* ══════════ 원본 EPUB 챕터 제목의 CSS 값 감지 (폰트 크기 · 위/아래 여백 · 색상) ══════════
+   원본 CSS를 간이 캐스케이드로 계산한다(!important > 인라인 > 명시도 > 순서).
+   ※ 제목 여백이 안 바뀌던 원인: 원본이 h1.chapter-title / .title 같은 "class가 붙은 선택자"로
+      margin을 !important 지정하면, 태그 선택자(h1)만 패치한 규칙은 명시도에서 져서 무시된다.
+      → 제목에 매칭되는 원본 선택자들을 그대로 뽑아서, 같은 선택자로 덮어쓰는 규칙을 뒤에 추가한다. */
+function stripCssComments(css){return String(css||'').replace(/\/\*[\s\S]*?\*\//g,'');}
+function parseCssRules(css,out,state){
+  css=stripCssComments(css);
+  var i=0,n=css.length;
+  while(i<n){
+    var open=css.indexOf('{',i);
+    if(open<0)break;
+    var prelude=css.slice(i,open).trim();
+    var depth=1,j=open+1;
+    for(;j<n;j++){
+      var ch=css.charAt(j);
+      if(ch==='{')depth++;
+      else if(ch==='}'){depth--;if(depth===0)break;}
+    }
+    var body=css.slice(open+1,j);
+    if(prelude.charAt(0)==='@'){
+      var isDark=/prefers-color-scheme\s*:\s*dark/i.test(prelude);
+      if(/^@(media|supports)/i.test(prelude)&&!isDark)parseCssRules(body,out,state);
+    }else if(prelude){
+      out.push({sel:prelude,decl:body,order:state.order++});
+    }
+    i=j+1;
+  }
+  return out;
+}
+function cssSpecificity(sel){
+  var ids=(sel.match(/#[\w-]+/g)||[]).length;
+  var cls=(sel.match(/\.[\w-]+/g)||[]).length+(sel.match(/\[[^\]]*\]/g)||[]).length;
+  var tags=0;
+  sel.split(/[\s>+~]+/).forEach(function(c){if(/^[a-zA-Z]/.test(c))tags++;});
+  return ids*10000+cls*100+tags;
+}
+function selMatchesHeading(sel,h){
+  if(/:/.test(sel)||/\[/.test(sel))return false;
+  var parts=sel.trim().split(/\s*[>+~]\s*|\s+/);
+  var last=parts[parts.length-1];
+  var m=last.match(/^([a-zA-Z][\w-]*|\*)?((?:[.#][\w-]+)*)$/);
+  if(!m)return false;
+  if(m[1]&&m[1]!=='*'&&m[1].toLowerCase()!==h.tag)return false;
+  var toks=m[2].match(/[.#][\w-]+/g)||[];
+  if(!m[1]&&!toks.length)return false;
+  for(var k=0;k<toks.length;k++){
+    if(toks[k].charAt(0)==='.'){if(h.classes.indexOf(toks[k].slice(1))<0)return false;}
+    else if(h.id!==toks[k].slice(1))return false;
+  }
+  return true;
+}
+function expandBox(prop,val){
+  var v=val.trim().split(/\s+/);
+  var t,b;
+  if(v.length===1){t=v[0];b=v[0];}
+  else if(v.length===2){t=v[0];b=v[0];}
+  else{t=v[0];b=v[2];}
+  var o={};o[prop+'-top']=t;o[prop+'-bottom']=b;return o;
+}
+function parseDecls(body){
+  var list=[];
+  body.split(';').forEach(function(d){
+    var k=d.indexOf(':');if(k<0)return;
+    var prop=d.slice(0,k).trim().toLowerCase();
+    var val=d.slice(k+1).trim();
+    var imp=/!\s*important/i.test(val);
+    val=val.replace(/!\s*important/i,'').trim();
+    if(!prop||!val)return;
+    if(prop==='margin'||prop==='padding'){
+      var ex=expandBox(prop,val);
+      Object.keys(ex).forEach(function(x){list.push({prop:x,val:ex[x],imp:imp});});
+    }else list.push({prop:prop,val:val,imp:imp});
+  });
+  return list;
+}
+/* 실제 제목 heading 요소(tag/class/id/인라인 style)를 sampleHtml에서 찾는다 */
+function findTitleElement(html){
+  if(!html)return null;
+  var st=detectTitleStructure(html);
+  var tag=st.tag;
+  if(!tag)return null;
+  var re=new RegExp('<'+tag+'\\b([^>]*)>([\\s\\S]*?)</'+tag+'>','gi');
+  var m;
+  while((m=re.exec(html))!==null){
+    var txt=m[2].replace(/<[^>]+>/g,'').replace(/&nbsp;|\u00a0/g,'').trim();
+    if(!txt)continue;
+    var attrs=m[1];
+    var cm=attrs.match(/class\s*=\s*["']([^"']*)["']/i);
+    var im=attrs.match(/\bid\s*=\s*["']([^"']*)["']/i);
+    var sm=attrs.match(/style\s*=\s*["']([^"']*)["']/i);
+    var inner=m[2];
+    var innerStyle='';
+    var sp=inner.match(/<(?:span|font|b|strong)\b[^>]*style\s*=\s*["']([^"']*)["']/i);
+    if(sp)innerStyle=sp[1];
+    var fontColor=inner.match(/<font\b[^>]*color\s*=\s*["']([^"']*)["']/i);
+    return{tag:tag,classes:cm?cm[1].split(/\s+/).filter(Boolean):[],id:im?im[1]:'',
+           style:sm?sm[1]:'',innerStyle:innerStyle,fontColor:fontColor?fontColor[1]:''};
+  }
+  return null;
+}
+function detectTitleCssValues(css,html){
+  var out={found:false,tag:null,classes:[],fontSize:null,marginTop:null,marginBottom:null,
+           paddingTop:null,paddingBottom:null,color:null,selectors:[]};
+  var h=findTitleElement(html);
+  if(!h)return out;
+  out.found=true;out.tag=h.tag;out.classes=h.classes;
+  var rules=parseCssRules(css||'',[],{order:0});
+  var cand={};
+  var seenSel={};
+  rules.forEach(function(r){
+    r.sel.split(',').forEach(function(sel){
+      sel=sel.trim();
+      if(!sel||!selMatchesHeading(sel,h))return;
+      var spec=cssSpecificity(sel);
+      var decls=parseDecls(r.decl);
+      var touches=false;
+      decls.forEach(function(d){
+        if(/^(font-size|margin-top|margin-bottom|padding-top|padding-bottom|color)$/.test(d.prop)){
+          var key=d.prop;
+          var rank=[d.imp?1:0,spec,r.order];
+          var cur=cand[key];
+          if(!cur||rank[0]>cur.rank[0]||(rank[0]===cur.rank[0]&&(rank[1]>cur.rank[1]||(rank[1]===cur.rank[1]&&rank[2]>=cur.rank[2]))))
+            cand[key]={val:d.val,rank:rank};
+          if(/^(margin|padding)/.test(key))touches=true;
+        }
+      });
+      if(touches&&!seenSel[sel]){seenSel[sel]=1;out.selectors.push(sel);}
+    });
+  });
+  /* 인라인 style (css의 !important가 아니면 인라인이 이김) */
+  if(h.style){
+    parseDecls(h.style).forEach(function(d){
+      if(!/^(font-size|margin-top|margin-bottom|padding-top|padding-bottom|color)$/.test(d.prop))return;
+      var cur=cand[d.prop];
+      if(!cur||cur.rank[0]===0||d.imp)cand[d.prop]={val:d.val,rank:[2,0,0]};
+    });
+  }
+  if(!cand.color){
+    var ic=null;
+    if(h.innerStyle){
+      var cm=h.innerStyle.match(/(?:^|;)\s*color\s*:\s*([^;]+)/i);
+      if(cm)ic=cm[1].replace(/!\s*important/i,'').trim();
+    }
+    if(!ic&&h.fontColor)ic=h.fontColor;
+    if(ic)cand.color={val:ic,rank:[0,0,0]};
+  }
+  function g(k){return cand[k]?cand[k].val:null;}
+  out.fontSize=g('font-size');out.marginTop=g('margin-top');out.marginBottom=g('margin-bottom');
+  out.paddingTop=g('padding-top');out.paddingBottom=g('padding-bottom');out.color=g('color');
+  return out;
+}
+/* "1.5em" / "24px" 같은 값을 em 숫자로 (슬라이더용). 변환 불가면 null */
+function cssLenToEm(v){
+  if(v==null)return null;
+  var m=String(v).trim().match(/^(-?[\d.]+)\s*(em|rem|px|pt|%)?$/i);
+  if(!m)return null;
+  var n=parseFloat(m[1]);if(isNaN(n))return null;
+  var u=(m[2]||'').toLowerCase();
+  if(u==='em'||u==='rem')return n;
+  if(u==='px')return n/16;
+  if(u==='pt')return n/12;
+  if(u==='%')return n/100;
+  if(n===0)return 0;
+  return null;
+}
+function isNonZeroLen(v){
+  if(v==null)return false;
+  var m=String(v).trim().match(/^-?[\d.]+/);
+  return m?parseFloat(m[0])!==0:true;
+}
+
+var origTitleInfo=null;
+function showOrigTitleInfo(info){
+  origTitleInfo=info;
+  var box=document.getElementById('detectedTitleInfo');
+  var ck=document.getElementById('ckScOrigColor');
+  var badge=document.getElementById('scOrigColorBadge');
+  var fillBtn=document.getElementById('btnFillH3FromOrig');
+  if(box){
+    if(!info||!info.found){
+      box.style.display='block';box.style.color='var(--mu)';
+      box.textContent='📎 원본 제목 태그(h1~h4)를 찾지 못했어요. 제목이 p 등으로 되어 있을 수 있어요.';
+    }else{
+      var sel=info.tag+(info.classes.length?'.'+info.classes.join('.'):'');
+      var fs=info.fontSize||'지정 없음(기본값)';
+      var mt=info.marginTop||'지정 없음', mb=info.marginBottom||'지정 없음';
+      var pad=(isNonZeroLen(info.paddingTop)||isNonZeroLen(info.paddingBottom))
+        ?' · 안쪽여백(padding) 위/아래 '+(info.paddingTop||'0')+' / '+(info.paddingBottom||'0'):'';
+      var col=info.color?info.color:'지정 없음';
+      var sw=info.color?'<span style="display:inline-block;width:10px;height:10px;border-radius:2px;border:1px solid var(--bd);vertical-align:middle;background:'+info.color+';"></span> ':'';
+      box.style.display='block';box.style.color='var(--mu)';
+      box.innerHTML='📎 원본 제목 <b>'+sel+'</b> — 폰트 크기 <b>'+fs+'</b> · 위/아래 여백 <b>'+mt+' / '+mb+'</b>'+pad+' · 색상 '+sw+'<b>'+col+'</b>';
+    }
+  }
+  if(fillBtn){
+    var ok=info&&info.found&&(cssLenToEm(info.fontSize)!=null||cssLenToEm(info.marginTop)!=null||cssLenToEm(info.marginBottom)!=null);
+    fillBtn.style.display=ok?'inline-block':'none';
+  }
+  if(ck&&badge){
+    if(info&&info.found&&info.color){
+      ck.disabled=false;
+      badge.style.display='inline-block';
+      badge.innerHTML='감지됨 <span style="display:inline-block;width:10px;height:10px;border-radius:2px;border:1px solid var(--bd);vertical-align:middle;background:'+info.color+';"></span> '+info.color;
+    }else{
+      ck.checked=false;ck.disabled=true;
+      badge.style.display='inline-block';
+      badge.textContent=(info&&info.found)?'원본 제목에 지정된 색상이 없어요':'EPUB을 불러오면 감지돼요';
+    }
+  }
+  updateEpScPreview();
+}
+
+function detectBodyCssValues(css){
+  var out={lineHeight:null,bodyMargin:null,pMarginTop:null,pMarginBottom:null};
+  if(!css)return out;
+  var bodyM=css.match(/(^|[^.\w-])body(?![.\w-])\s*\{([^}]*)\}/i);
+  if(bodyM){
+    var bblock=bodyM[2];
+    var lhM=bblock.match(/line-height\s*:\s*([\d.]+)/i);
+    if(lhM)out.lineHeight=parseFloat(lhM[1]);
+    /* margin: T R B L 형태(마지막 선언이 우선) 또는 margin-left/right */
+    var mAll=bblock.match(/(?:^|;)\s*margin\s*:\s*([^;]+)/gi);
+    if(mAll&&mAll.length){
+      var last=mAll[mAll.length-1].split(':')[1].trim();
+      var parts=last.split(/\s+/);
+      var em=parts.find(function(v){return /em$/i.test(v);});
+      if(em)out.bodyMargin=parseFloat(em);
+      else if(parts.length>=2)out.bodyMargin=parseFloat(parts[1])||null;
+    }
+    var mlM=bblock.match(/margin-left\s*:\s*([\d.]+)em/i);
+    if(mlM)out.bodyMargin=parseFloat(mlM[1]);
+  }
+  var pM=css.match(/(^|[^.\w-])p(?![.\w-])\s*\{([^}]*)\}/i);
+  if(pM){
+    var pblock=pM[2];
+    var mAll2=pblock.match(/(?:^|;)\s*margin\s*:\s*([^;]+)/gi);
+    if(mAll2&&mAll2.length){
+      var last2=mAll2[mAll2.length-1].split(':')[1].trim();
+      var parts2=last2.split(/\s+/).map(function(v){return parseFloat(v)||0;});
+      /* 1값: 상하좌우 동일 / 2값: 상하,좌우 / 3값: 상,좌우,하 / 4값: 상,우,하,좌 */
+      if(parts2.length===1){out.pMarginTop=parts2[0];out.pMarginBottom=parts2[0];}
+      else if(parts2.length===2){out.pMarginTop=parts2[0];out.pMarginBottom=parts2[0];}
+      else if(parts2.length===3){out.pMarginTop=parts2[0];out.pMarginBottom=parts2[2];}
+      else if(parts2.length>=4){out.pMarginTop=parts2[0];out.pMarginBottom=parts2[2];}
+    }
+    var mtM=pblock.match(/margin-top\s*:\s*([\d.]+)em/i);
+    if(mtM)out.pMarginTop=parseFloat(mtM[1]);
+    var mbM=pblock.match(/margin-bottom\s*:\s*([\d.]+)em/i);
+    if(mbM)out.pMarginBottom=parseFloat(mbM[1]);
+  }
+  return out;
+}
+
+function applyDetectedCssValues(det){
+  var box=document.getElementById('detectedCssInfo');
+  if(!box)return;
+  /* 슬라이더 기본값(줄높이 1.75 / 문단 위 0.6 / 문단 아래 1.4)은 파일에 따라 바뀌지 않고 항상 고정.
+     감지된 원본 값은 참고용 안내 문구로만 보여준다. */
+  if(det.lineHeight==null&&det.bodyMargin==null&&det.pMarginTop==null&&det.pMarginBottom==null){
+    box.style.display='none';return;
+  }
+  var lh=det.lineHeight!=null?det.lineHeight:1.75;
+  var bm=det.bodyMargin!=null?det.bodyMargin:0;
+  var pt=det.pMarginTop!=null?det.pMarginTop:0.6;
+  var pb=det.pMarginBottom!=null?det.pMarginBottom:1.4;
+  var sum=pt+pb;
+  var warn=sum>=2;
+  box.style.display='block';
+  box.style.color=warn?'#c0392b':'var(--mu)';
+  box.innerHTML='📎 원본에서 감지된 값 — 줄높이 '+lh.toFixed(2)+' · 좌우여백 '+bm.toFixed(1)+'em · 문단 위/아래 '
+    +pt.toFixed(1)+'em / '+pb.toFixed(1)+'em <b>(합계 '+sum.toFixed(1)+'em)</b>'
+    +(warn?' — 이미 넓은 편이니 추가로 늘리지 않는 걸 추천해요.':'')
+    +'<br>※ 위 슬라이더 기본값(줄높이 1.75 · 문단 위 0.6em · 아래 1.4em)은 이 값과 무관하게 고정돼요.';
+}
+
 (function(){
   var zone=document.getElementById('epubDropZone');
   if(!zone)return;
@@ -1332,6 +1988,18 @@ document.getElementById('fileEpub').addEventListener('change',async function(){
       var hasHr=await detectTitleHr(epubZip);
       hrBox.style.display=hasHr?'block':'none';
     }
+    var indentBox=document.getElementById('indentAlertBox');
+    if(indentBox){
+      indentBox.style.display='none';
+      var noIndent=await detectNoIndent(epubZip);
+      indentBox.style.display=noIndent?'block':'none';
+    }
+    try{
+      var cssInfo=await findCssInZip(epubZip);
+      var det=detectBodyCssValues(cssInfo.css);
+      applyDetectedCssValues(det);
+      showOrigTitleInfo(detectTitleCssValues(cssInfo.css,cssInfo.sampleHtml));
+    }catch(ex){}
   }catch(e){toast('EPUB 읽기 실패: '+e.message,'err');}
 });
 
@@ -1373,6 +2041,31 @@ document.getElementById('btnScColorFromH3').addEventListener('click',function(){
     updateEpScPreview();
   }
 });
+document.getElementById('ckScOrigColor').addEventListener('change',function(){
+  /* 원본 제목 색상 사용과 '색상 직접 지정'은 동시에 쓰지 않음 */
+  if(this.checked){
+    var ckc=document.getElementById('ckScColor');
+    if(ckc.checked){ckc.checked=false;ckc.dispatchEvent(new Event('change'));}
+  }
+  updateEpScPreview();
+});
+document.getElementById('btnFillH3FromOrig').addEventListener('click',function(){
+  var i=origTitleInfo;if(!i||!i.found)return;
+  function clamp(v,a,b){return Math.min(b,Math.max(a,v));}
+  function setPair(id,val,lbl,unitFmt){
+    var r=document.getElementById(id),n=document.getElementById(id+'Num');
+    r.value=val;n.value=val;
+    var l=document.getElementById(lbl);if(l)l.textContent=unitFmt(val);
+  }
+  var fs=cssLenToEm(i.fontSize),mt=cssLenToEm(i.marginTop),mb=cssLenToEm(i.marginBottom);
+  if(fs!=null)setPair('epH3FS',(Math.round(clamp(fs,0.8,2)*20)/20).toFixed(2).replace(/0$/,''),'lblEpH3FS',function(v){return v+'em';});
+  if(mt!=null)setPair('epH3MT',(Math.round(clamp(mt,0,12)*2)/2).toString(),'lblEpH3MT',function(v){return v+'em';});
+  if(mb!=null)setPair('epH3MB',(Math.round(clamp(mb,0,12)*2)/2).toString(),'lblEpH3MB',function(v){return v+'em';});
+  var ck=document.getElementById('ckH3Detail');
+  if(!ck.checked){ck.checked=true;ck.dispatchEvent(new Event('change'));}
+  updateEpH3Preview();
+  toast('원본 값을 슬라이더에 넣었어요 (슬라이더 범위 안으로 반올림)','ok');
+});
 document.getElementById('ckScCenter').addEventListener('change',function(){updateEpScPreview();});
 document.getElementById('ckScDetail').addEventListener('change',function(){
   document.getElementById('scControls').style.display=this.checked?'flex':'none';
@@ -1410,6 +2103,8 @@ function updateEpH3Preview(){
 function updateEpScPreview(){
   var useColor=document.getElementById('ckScColor').checked;
   var color=useColor?document.getElementById('epScColor').value:'#888';
+  var ckOrig=document.getElementById('ckScOrigColor');
+  if(ckOrig&&ckOrig.checked&&origTitleInfo&&origTitleInfo.color)color=origTitleInfo.color;
   var fs=document.getElementById('ckScDetail').checked?document.getElementById('epScFS').value:'1.1';
   var center=document.getElementById('ckScCenter').checked;
   var el=document.getElementById('epScPreview');
@@ -1466,6 +2161,20 @@ function extractProp(css,sel,prop){
 /* 원본 CSS에서 셀렉터 블록 전체를 수정 없이 유지하면서 특정 속성만 추가/교체
    ※ 셀렉터 경계를 식별자 단위로 검사 — 예: sel='p' 가 'sup{'나 'p.pic,' 안의 p와
       잘못 매칭되지 않도록 앞뒤로 [.\w-]가 아닌 문자(혹은 시작/공백/{)인지 확인한다 */
+/* baseDir(현재 파일이 있는 폴더)에서 targetPath(zip 루트 기준 절대경로)로 가는
+   상대경로를 만든다. 이미지 경로 대소문자 불일치 복구에 사용 */
+function relPathFrom(baseDir,targetPath){
+  var baseParts=baseDir.split('/').filter(Boolean);
+  var targetParts=targetPath.split('/').filter(Boolean);
+  var i=0;
+  while(i<baseParts.length&&i<targetParts.length&&baseParts[i]===targetParts[i])i++;
+  var up=baseParts.length-i;
+  var rel=[];
+  for(var k=0;k<up;k++)rel.push('..');
+  rel=rel.concat(targetParts.slice(i));
+  return rel.join('/');
+}
+
 function patchBlock(css,sel,patches){
   var escaped=sel.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
   var re=new RegExp('(^|[^.\\w-])('+escaped+')(?![.\\w-])(\\s*)(\\{)([^}]*)(\\})');
@@ -1569,6 +2278,35 @@ function updateEpBlankPreview(){
   if(el)el.style.lineHeight=h+'em';
 }
 
+/* 첫 줄 들여쓰기 컨트롤 */
+document.getElementById('ckIndentAdd').addEventListener('change',function(){
+  document.getElementById('indentControls').style.display=this.checked?'flex':'none';
+  document.getElementById('indentDefaultBadge').style.display=this.checked?'none':'inline-block';
+});
+document.getElementById('epIndent').addEventListener('input',function(){
+  document.getElementById('lblEpIndent').textContent=parseFloat(this.value).toFixed(1)+'em';
+  updateEpIndentPreview();
+});
+function updateEpIndentPreview(){
+  var v=document.getElementById('epIndent').value;
+  var el=document.getElementById('epIndentPreview');
+  if(el)el.style.textIndent=v+'em';
+}
+
+/* 별표(***)·기호(◆◆◆ 등)만 있는 장면전환 줄(p/div)에 epNoIndent 클래스를 붙인다.
+   본문 p 전체에 들여쓰기를 줄 때 장면전환 줄은 제외하기 위한 것.
+   감지된 장면전환 클래스(.scene 등)에 text-indent:0을 거는 방식은, 장면전환 줄에 class="normal"처럼
+   본문과 같은 클래스가 박혀 있는 EPUB에서 본문 들여쓰기까지 지워버릴 수 있어 쓰지 않는다. */
+var SCENE_NOINDENT_RE=/<(p|div)((?:\s[^>]*)?)>(\s*(?:<span[^>]*>)?\s*(?:[\*\-—–·•◆■○●♦※]\s*){3,}\s*(?:<\/span>)?\s*(?:<br\s*\/?>)?\s*)<\/\1>/gi;
+function tagSceneNoIndent(html){
+  return html.replace(SCENE_NOINDENT_RE,function(m,tag,attrs,inner){
+    if(/class\s*=\s*["'][^"']*\bepNoIndent\b/.test(attrs))return m;
+    if(/class\s*=\s*"/.test(attrs))attrs=attrs.replace(/class\s*=\s*"([^"]*)"/,'class="$1 epNoIndent"');
+    else if(/class\s*=\s*'/.test(attrs))attrs=attrs.replace(/class\s*=\s*'([^']*)'/,"class='$1 epNoIndent'");
+    else attrs+=' class="epNoIndent"';
+    return '<'+tag+attrs+'>'+inner+'</'+tag+'>';
+  });
+}
 document.getElementById('btnEpubSave').addEventListener('click',async function(){
   if(!epubZip){toast('먼저 EPUB 파일을 선택하세요','err');return;}
   var btn=this;btn.disabled=true;btn.textContent='처리 중...';
@@ -1606,6 +2344,7 @@ document.getElementById('btnEpubSave').addEventListener('click',async function()
     var useH3Bold =document.getElementById('ckH3Bold').checked;
     var useH3Dim  =document.getElementById('ckH3Detail').checked;
     var useScColor=document.getElementById('ckScColor').checked;
+    var useScOrigColor=document.getElementById('ckScOrigColor').checked;
     var useScAlign=document.getElementById('ckScCenter').checked;
     var useScDim  =document.getElementById('ckScDetail').checked;
     var useComment=document.getElementById('ckComment').checked;
@@ -1614,28 +2353,11 @@ document.getElementById('btnEpubSave').addEventListener('click',async function()
     epProg(45,'원본 CSS 읽기...');
     /* CSS 파일 탐색 — 실제 챕터 xhtml이 <link>로 참조하는 CSS를 찾는다.
        (style.css/stylesheet.css라는 이름이 아니어도, 예: css/ui.css 등도 찾아낸다) */
-    var cssPath=null;
-    var sampleHtmlPath=null;
-    workZip.forEach(function(p){
-      if(!sampleHtmlPath&&/\.(xhtml|html|htm)$/i.test(p)&&!/cover|title|nav/i.test(p))sampleHtmlPath=p;
-    });
-    if(sampleHtmlPath){
-      var sampleHtml=await workZip.file(sampleHtmlPath).async('string');
-      var linkM=sampleHtml.match(/<link[^>]+href=["']([^"']+\.css)["']/i);
-      if(linkM){
-        var baseDir=sampleHtmlPath.substring(0,sampleHtmlPath.lastIndexOf('/')+1);
-        try{
-          var resolved=new URL(linkM[1],'https://x/'+baseDir).pathname.replace(/^\//,'');
-          if(workZip.file(resolved))cssPath=resolved;
-        }catch(e){}
-      }
-    }
-    if(!cssPath){
-      /* 위에서 못 찾은 경우를 위한 보완 — zip 안의 .css 파일을 아무거나 탐색 */
-      workZip.forEach(function(rp){if(/\.css$/i.test(rp)&&!cssPath)cssPath=rp;});
-    }
-    var css='';
-    if(cssPath)css=await workZip.file(cssPath).async('string');
+    var cssInfoSave=await findCssInZip(workZip);
+    var cssPath=cssInfoSave.cssPath;
+    var sampleHtmlPath=cssInfoSave.sampleHtmlPath;
+    var sampleHtml=cssInfoSave.sampleHtml;
+    var css=cssInfoSave.css;
 
     epProg(58,'CSS 병합...');
     var patched=css;
@@ -1647,14 +2369,17 @@ document.getElementById('btnEpubSave').addEventListener('click',async function()
       var pb=document.getElementById('epPMarginB').value;
       patched=patchBlock(patched,'body',{'line-height':lh,'margin':'0 '+bm+'em'});
       /* p 자체의 문단 간격(위/아래 마진) 적용. 기존 padding으로 간격을 주던 원본 스타일과
-         겹쳐서 이중으로 벌어지지 않도록 padding은 0으로 정리한다 */
-      patched=patchBlock(patched,'p',{'margin':pt+'em 0 '+pb+'em','padding':'0'});
+         겹쳐서 이중으로 벌어지지 않도록 padding은 0으로 정리한다.
+         !important 필수 — 카카오페이지류 원본처럼 <p class="normal">같이 본문 p에
+         자체 class가 박혀있는 EPUB은 그 class 규칙(.normal{margin:...})이 클래스
+         선택자라서 그냥 p{...}보다 항상 우선순위가 높아 슬라이더 설정이 무시된다. */
+      patched=patchBlock(patched,'p',{'margin':pt+'em 0 '+pb+'em!important','padding':'0!important'});
       /* body에 줄높이를 줘도 .aegix 같은 래퍼 class가 자체 line-height/문단 스타일을
          갖고 있으면 그게 우선 적용되므로, 그런 래퍼 class와 그 안의 p도 함께 패치한다 */
       var wrapClass=sampleHtml?detectContentWrapClass(sampleHtml):null;
       if(wrapClass){
         patched=patchBlock(patched,'.'+wrapClass,{'line-height':lh});
-        patched=patchBlock(patched,'.'+wrapClass+' p',{'margin':pt+'em 0 '+pb+'em','padding':'0'});
+        patched=patchBlock(patched,'.'+wrapClass+' p',{'margin':pt+'em 0 '+pb+'em!important','padding':'0!important'});
         toast('본문 줄높이/문단 간격 — .'+wrapClass+' 클래스에도 적용됨','ok');
       }
     }
@@ -1673,21 +2398,50 @@ document.getElementById('btnEpubSave').addEventListener('click',async function()
     /* 실제 제목에 쓰인 heading 태그 감지 — 사이트에 따라 h3 대신 h4 등을 쓰는 경우,
        'h3'로 고정 패치하면 아무 효과 없는 빈 규칙만 추가되고 진짜 제목은 안 바뀐다 */
     var titleStruct=sampleHtml?detectTitleStructure(sampleHtml):{boxClasses:[],tag:'h3'};
+    /* 원본 제목 CSS 감지(원본 색상/선택자) — 패치 전 원본 css 기준 */
+    var origTitleSave=detectTitleCssValues(css,sampleHtml);
+    if(useH3Dim&&(isNonZeroLen(origTitleSave.paddingTop)||isNonZeroLen(origTitleSave.paddingBottom))){
+      h3patches['padding-top']='0!important';
+      h3patches['padding-bottom']='0!important';
+    }
     var titleTag=titleStruct.tag;
+    var needsVisibleTitleTagging=false;
     if(Object.keys(h3patches).length>0){
-      patched=patchBlock(patched,titleTag,h3patches);
-      if(titleTag!=='h3') toast('이 책의 제목 태그는 '+titleTag+'로 감지되어 그쪽에 적용됨','ok');
+      if(titleTag){
+        patched=patchBlock(patched,titleTag,h3patches);
+        /* 원본이 h1.chapter-title / .title 처럼 class가 붙은 선택자로 margin(!important)을 지정했다면
+           태그 선택자만 패치한 규칙은 명시도에서 져서 여백이 안 바뀐다 → 같은 선택자로 덮어쓰기 */
+        var overrideSels=(origTitleSave.selectors||[]).filter(function(x){return x.toLowerCase()!==titleTag;});
+        if(overrideSels.length){
+          var ovProps=Object.keys(h3patches).map(function(k){return k+':'+h3patches[k];}).join(';');
+          overrideSels.forEach(function(sel){patched+='\n'+sel+'{'+ovProps+'}';});
+          toast('제목에 쓰인 원본 선택자('+overrideSels.length+'개)도 함께 덮어씀','ok');
+        }
+        if(titleTag!=='h3') toast('이 책의 제목 태그는 '+titleTag+'로 감지되어 그쪽에 적용됨','ok');
+      }else if(sampleHtml&&detectVisibleTitleAfterEmptyHeading(sampleHtml)){
+        /* h1~h4가 전부 비어있는(마커용) 이 EPUB은, 그 마커 바로 뒤 처음 나오는
+           굵은 글씨(<b>) 문단이 실제로 화면에 보이는 챕터 제목이다. class가 본문과
+           같아 CSS만으로는 구분이 안 되므로, 파일별로 그 문단에 전용 class를
+           직접 붙여서 타겟팅한다 (htmlPathsAll 준비된 뒤 실제 태깅 실행) */
+        needsVisibleTitleTagging=true;
+      }else{
+        toast('제목으로 쓰인 heading 태그를 찾지 못해 챕터 제목 설정을 건너뜀 (제목이 h1~h4가 아닌 p 등으로 되어 있을 수 있음)','wrn');
+      }
     }
 
     /* 제목을 감싸는 'header' 박스가 고정 height/padding이나 padding-left:62% 같은
        비대칭 레이아웃을 갖고 있으면 제목 자체의 마진/정렬 변경이 무력화되거나 화면 중앙이
        아닌 다른 위치에 정렬된 것처럼 보인다 — 디테일/정렬을 직접 수정할 때는 그 박스도 정리 */
     var titleBoxClasses=titleStruct.boxClasses;
+    var needsTitleBrStrip=false;
     if(titleBoxClasses.length&&(useH3Dim||useH3Align)){
       titleBoxClasses.forEach(function(cls){
         var boxPatches={};
         if(useH3Dim){
           boxPatches['height']='auto!important';
+          /* min-height(주로 %단위)가 남아있으면 height:auto를 줘도 박스가 그 밑으로
+             줄어들지 못해서, 마진을 원하는 값으로 줄여도 실제로는 훨씬 넓게 보인다 */
+          boxPatches['min-height']='0!important';
           boxPatches['padding-top']='0!important';
           boxPatches['padding-bottom']='0!important';
         }
@@ -1698,13 +2452,61 @@ document.getElementById('btnEpubSave').addEventListener('click',async function()
           boxPatches['padding-right']='0!important';
         }
         patched=patchBlock(patched,'.'+cls,boxPatches);
+        /* 우측정렬형 템플릿(예: .ch-type1 .wrap{border-left:5px solid})은 제목 박스
+           안쪽에 별도로 선(border)과 좌측 여백을 넣어두는 경우가 있다. 가운데 정렬로
+           바꾸면 이 선/여백이 어색하게 남으므로 같이 정리한다. */
+        if(useH3Align){
+          patched=patchBlock(patched,'.'+cls+' .wrap',{'border':'none!important','padding-left':'0!important','padding-right':'0!important'});
+        }
       });
+      /* 제목 박스 안에 여백을 <br/> 여러 개로 수동으로 잡아둔 원본(예: 위아래 4개씩)이
+         있으면, 마진을 직접 지정해도 그 <br/>들의 줄높이만큼이 그대로 더해져서
+         설정한 값보다 훨씬 넓어 보인다. 마진을 직접 수정하는 경우엔 이 수동 spacer를
+         정리해서 실제로 지정한 마진만 적용되게 한다. */
+      if(useH3Dim)needsTitleBrStrip=true;
       toast('제목 박스(.'+titleBoxClasses.join(' .')+') 레이아웃도 함께 정리됨','ok');
     }
 
     /* 장면전환·괄호주석 클래스 자동 감지 — 언정이 만들지 않은(.scene/.comment가 아닌) EPUB도 지원 */
     var htmlPathsAll=[];
     workZip.forEach(function(p){if(/\.(xhtml|html|htm)$/i.test(p)&&!/cover|title|nav/i.test(p))htmlPathsAll.push(p);});
+
+    if(needsVisibleTitleTagging){
+      epProg(58,'회차 제목 영역(아이콘+제목) 묶는 중 ('+htmlPathsAll.length+'개)...');
+      var wrappedCnt=0;
+      for(var vi=0;vi<htmlPathsAll.length;vi++){
+        var vp=htmlPathsAll[vi];
+        var vHtml=await workZip.file(vp).async('string');
+        var vNewHtml=wrapChapterTitleBlock(vHtml);
+        if(!vNewHtml)continue;
+        workZip.file(vp,vNewHtml);
+        wrappedCnt++;
+      }
+      if(wrappedCnt>0){
+        patched=patchBlock(patched,'.epChapTitleBlock',h3patches);
+        /* 블록 안의 이미지·제목 문단이 본문 p 마진(!important)까지 이중으로 받아
+           덩어리 위/아래가 아니라 안쪽에서도 벌어지는 걸 막기 위해 내부 p는 마진 0으로 정리 */
+        patched=patchBlock(patched,'.epChapTitleBlock p',{'margin':'0!important','padding':'0!important'});
+        toast('아이콘 이미지+회차 제목을 한 덩어리로 묶어서('+wrappedCnt+'개 챕터) 위/아래 여백 설정을 적용함','ok');
+      }else{
+        toast('제목으로 쓰인 heading 태그를 찾지 못해 챕터 제목 설정을 건너뜀 (제목이 h1~h4가 아닌 p 등으로 되어 있을 수 있음)','wrn');
+      }
+    }
+    if(needsTitleBrStrip){
+      epProg(60,'제목 박스 안 수동 여백(br) 정리 중...');
+      var brStrippedCnt=0;
+      for(var bi=0;bi<htmlPathsAll.length;bi++){
+        var bp=htmlPathsAll[bi];
+        var bHtml=await workZip.file(bp).async('string');
+        var bNewHtml=stripTitleBoxBrs(bHtml,titleBoxClasses);
+        if(bNewHtml&&bNewHtml!==bHtml){
+          workZip.file(bp,bNewHtml);
+          brStrippedCnt++;
+        }
+        if(bi%20===0)await tick();
+      }
+      if(brStrippedCnt>0)toast('제목 박스 안 수동 여백용 &lt;br&gt; 정리함 ('+brStrippedCnt+'개 챕터)','ok');
+    }
     var sceneClass=null,commentClass=null;
     for(var di=0;di<Math.min(htmlPathsAll.length,5)&&(!sceneClass||!commentClass);di++){
       var dHtml=await workZip.file(htmlPathsAll[di]).async('string');
@@ -1721,7 +2523,11 @@ document.getElementById('btnEpubSave').addEventListener('click',async function()
     if(!commentClass)commentClass='comment';
 
     var scPatches={};
-    if(useScColor) scPatches['color']=document.getElementById('epScColor').value+'!important';
+    if(useScOrigColor){
+      var oc=(origTitleSave&&origTitleSave.color)||(origTitleInfo&&origTitleInfo.color)||null;
+      if(oc)scPatches['color']=oc+'!important';
+      else toast('원본 제목 색상을 찾지 못해 장면전환 색상은 그대로 둠','wrn');
+    }else if(useScColor) scPatches['color']=document.getElementById('epScColor').value+'!important';
     if(useScAlign) scPatches['text-align']='center!important';
     if(useScDim){
       scPatches['font-size']=document.getElementById('epScFS').value+'em!important';
@@ -1787,7 +2593,10 @@ document.getElementById('btnEpubSave').addEventListener('click',async function()
        '완전히 제거'는 빈 줄 자체를 삭제해 일반 문단 간격과 동일하게 만듦 */
     if(useBlankLine){
       var blankMode=document.querySelector('input[name="blankMode"]:checked').value;
-      var blankRe=/<p(?![^>]*class=)([^>]*)>\s*(?:<br\s*\/?>|&nbsp;|\u00a0)\s*<\/p>/gi;
+      /* class 유무와 상관없이 <br/>/&nbsp;만 든 빈 문단은 전부 매칭한다.
+         (예전엔 class 있는 <p>를 제외했는데, class="normal"처럼 본문 p 전체에
+         class가 박혀있는 EPUB은 빈 줄도 전부 class가 있어서 하나도 안 걸러졌음) */
+      var blankRe=/<p([^>]*)>\s*(?:<br\s*\/?>|&nbsp;|\u00a0)\s*<\/p>/gi;
       if(blankMode==='height'){
         var blankH=document.getElementById('epBlankH').value;
         patched=patchBlock(patched,'.blankline',{'margin':'0!important','line-height':blankH+'em!important'});
@@ -1799,12 +2608,38 @@ document.getElementById('btnEpubSave').addEventListener('click',async function()
         var bs=await workZip.file(bp).async('string');
         var bsNew=bs.replace(blankRe,function(m,attrs){
           blankCnt++;
-          return blankMode==='remove'?'':'<p class="blankline"'+attrs+'><br/></p>';
+          if(blankMode==='remove')return'';
+          /* attrs에 이미 class="normal" 같은 원본 class가 있으면 제거하고
+             blankline 클래스로 교체 (중복 class 속성 방지) */
+          var cleanAttrs=attrs.replace(/\s*class\s*=\s*["'][^"']*["']/i,'');
+          return '<p class="blankline"'+cleanAttrs+'><br/></p>';
         });
         if(bsNew!==bs)workZip.file(bp,bsNew);
         if(bi%20===0)await tick();
       }
       if(blankCnt)toast('빈 줄 '+blankCnt+'개 '+(blankMode==='remove'?'삭제됨':'정리됨'),'ok');
+    }
+
+    /* 첫 줄 들여쓰기 적용 — p 셀렉터(및 감지된 래퍼 class p)에 text-indent 추가 */
+    if(document.getElementById('ckIndentAdd').checked){
+      var indentV=document.getElementById('epIndent').value;
+      patched=patchBlock(patched,'p',{'text-indent':indentV+'em'});
+      var indentWrapClass=sampleHtml?detectContentWrapClass(sampleHtml):null;
+      if(indentWrapClass){
+        patched=patchBlock(patched,'.'+indentWrapClass+' p',{'text-indent':indentV+'em'});
+      }
+      /* 장면전환(***) 줄은 들여쓰기 제외 */
+      patched=patchBlock(patched,'.epNoIndent',{'text-indent':'0!important'});
+      epProg(69,'장면전환 줄 들여쓰기 제외 ('+htmlPathsAll.length+'개)...');
+      var noIndentCnt=0;
+      for(var ni=0;ni<htmlPathsAll.length;ni++){
+        var np=htmlPathsAll[ni];
+        var ns=await workZip.file(np).async('string');
+        var nsNew=tagSceneNoIndent(ns);
+        if(nsNew!==ns){noIndentCnt++;workZip.file(np,nsNew);}
+        if(ni%20===0)await tick();
+      }
+      if(noIndentCnt)toast('장면전환 줄은 들여쓰기에서 제외함 ('+noIndentCnt+'개 챕터)','ok');
     }
 
     /* 제목 밑 구분선(hr) 제거 */
@@ -1828,6 +2663,46 @@ document.getElementById('btnEpubSave').addEventListener('click',async function()
 
     if(cssPath){workZip.file(cssPath,patched);}
     else{workZip.file('OEBPS/style.css',patched);}
+
+    /* 깨진 이미지 링크(대소문자 불일치 등) 자동 복구 — 표지(book.cover.xhtml류)를 포함해
+       실제 파일과 경로/대소문자가 어긋나 안 뜨는 <img>를 찾는다. 같은 파일이 다른
+       경로·대소문자로 실제 존재하면 그쪽으로 src를 고치고, 아예 없으면 태그를 지운다. */
+    if(document.getElementById('ckFixImg')&&document.getElementById('ckFixImg').checked){
+      epProg(80,'깨진 이미지 링크 확인...');
+      var allPaths=[];
+      workZip.forEach(function(p,fe){if(!fe.dir)allPaths.push(p);});
+      var lowerMap={};
+      allPaths.forEach(function(p){lowerMap[p.toLowerCase()]=p;});
+      var allHtmlPaths=allPaths.filter(function(p){return /\.(xhtml|html|htm)$/i.test(p);});
+      var imgFixed=0,imgRemoved=0;
+      for(var ii=0;ii<allHtmlPaths.length;ii++){
+        var ip=allHtmlPaths[ii];
+        var ihtml=await workZip.file(ip).async('string');
+        if(!/<img\b/i.test(ihtml)){continue;}
+        var baseDir=ip.substring(0,ip.lastIndexOf('/')+1);
+        var changed=false;
+        var imgRe=/<img\b[^>]*\bsrc=["']([^"']+)["'][^>]*\/?>/gi;
+        var inew=ihtml.replace(imgRe,function(full,srcVal){
+          if(/^(?:https?:)?\/\//i.test(srcVal)||/^data:/i.test(srcVal))return full; // 외부/데이터 URL은 건드리지 않음
+          var resolved;
+          try{resolved=new URL(srcVal,'https://x/'+baseDir).pathname.replace(/^\//,'');}catch(e){return full;}
+          if(workZip.file(resolved))return full; // 이미 정상 연결됨
+          var match=lowerMap[resolved.toLowerCase()];
+          if(match){
+            changed=true;imgFixed++;
+            var newRel=relPathFrom(baseDir,match);
+            return full.replace(srcVal,newRel);
+          }
+          changed=true;imgRemoved++;
+          return ''; // 실제로 존재하지 않는 파일 — 태그째로 삭제
+        });
+        if(changed)workZip.file(ip,inew);
+        if(ii%20===0)await tick();
+      }
+      if(imgFixed||imgRemoved){
+        toast('깨진 이미지 링크 '+imgFixed+'개 경로 복구'+(imgRemoved?', '+imgRemoved+'개 삭제':'')+'함','ok');
+      }
+    }
 
     epProg(85,'압축 중...');
     var blob=await workZip.generateAsync({type:'blob',mimeType:'application/epub+zip',compression:'DEFLATE',compressionOptions:{level:6}});
