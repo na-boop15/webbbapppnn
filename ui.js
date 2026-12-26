@@ -24,7 +24,7 @@ const def = {
   ZIP: true,
   linkZIP: true,
   intro: true,
-  topL: "책 제목",
+  topL: "숨김",
   topC: "숨김",
   topR: "숨김",
   botL: "시계",
@@ -590,7 +590,7 @@ function prefs(i) {
         .join("");
   if (i === 9)
     h =
-      '<div class="center pad"><img width="108" src="logo.png"><br><img style="width:50%;max-width:220px" src="sleep.png"><p class="active" style="font-family:Pret;font-size:18px">나만의 작은 서재</p><small>Ra:um Web 1.0 · EPUB · TXT · ZIP</small></div>' +
+      '<div class="center pad"><img width="108" src="logo.png"><br><img style="width:50%;max-width:220px" src="sleep.png"><p class="active" style="font-family:Pret;font-size:18px">나만의 작은 서재</p><small>Ra:um Web 1.1 · EPUB · TXT · ZIP</small></div>' +
       row("Pretendard · SIL OFL", "licenseText('OFL')") +
       "<p class=sub>" +
       (offline
@@ -836,6 +836,12 @@ async function commitBooks() {
   app.querySelector("main").scrollTop = 0;
 }
 function start() {
+  if (!s.reader14) {
+    if (s.topL === "책 제목") s.topL = "숨김";
+    if (s.nextVol == null) s.nextVol = true;
+    s.reader14 = true;
+    put();
+  }
   if (!s.reader13) {
     if (s.font === "serif") s.font = "Pret";
     s.reader13 = true;
