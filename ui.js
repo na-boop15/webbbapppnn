@@ -13,6 +13,7 @@ const esc = (x) =>
       ],
   );
 const def = {
+  edgeLight: true,
   cols: 3,
   gap: 5,
   label: 14,
@@ -517,6 +518,8 @@ function settings() {
     row("서재 설정", "prefs(0)") +
     row("사용자 글꼴", "prefs(1)") +
     "<h3>독서</h3>" +
+    check("왼쪽 쓸어 밝기 조절", "edgeLight") +
+    (s.lightLevel!=null ? row("독서 밝기 초기화","s.lightLevel=null;put();draw()",s.lightLevel+"%") : "") +
     row("소설 뷰어", "prefs(2)") +
     row("만화 뷰어", "prefs(3)") +
     row("시작 화면", "prefs(5)") +
@@ -590,7 +593,7 @@ function prefs(i) {
         .join("");
   if (i === 9)
     h =
-      '<div class="center pad"><img width="108" src="logo.png"><br><img style="width:50%;max-width:220px" src="sleep.png"><p class="active" style="font-family:Pret;font-size:18px">나만의 작은 서재</p><small>Ra:um Web 1.1 · EPUB · TXT · ZIP</small></div>' +
+      '<div class="center pad"><img width="108" src="logo.png"><br><img style="width:50%;max-width:220px" src="sleep.png"><p class="active" style="font-family:Pret;font-size:18px">나만의 작은 서재</p><small>Ra:um Web 1.2 · EPUB · TXT · ZIP</small></div>' +
       row("Pretendard · SIL OFL", "licenseText('OFL')") +
       "<p class=sub>" +
       (offline

@@ -850,7 +850,9 @@ function leave() {
   volumeNo = -1;
   cur = null;
   loaded = false;
+  finishLight();
   reader.hidden = true;
+  if(lightBridge)lightBridge.set(-1);
   reader.innerHTML = "";
   app.hidden = false;
   root = null;
@@ -894,6 +896,80 @@ function toggleTools() {
     btn("설정", "options(1)") +
     "</div></div>";
 }
+const lightBridge = window.RaumLight;
+let lightDrag, lightTimer;
+function lightLevel() {
+  return Math.min(100,Math.max(4,s.lightLevel == null ?
+    (lightBridge ? lightBridge.current() : 100) : s.lightLevel));
+}
+function paintLight(showValue=false) {
+  const enabled = !reader.hidden && s.edgeLight && s.lightLevel != null;
+  const level = enabled ? lightLevel() : -1;
+  if (lightBridge) lightBridge.set(level);
+  let shade=$("lightShade");
+  if(!shade){
+    shade=document.createElement("div");
+    shade.id="lightShade";
+    shade.style.cssText="position:fixed;left:0;top:0;bottom:0;right:0;background:black;pointer-events:none;z-index:2";
+    reader.appendChild(shade);
+  }
+  shade.hidden=!!lightBridge || level<0 || level===100;
+  shade.style.opacity=String(.84*(1-Math.max(0,level)/100));
+  if (!showValue) return;
+  let badge=$("lightBadge");
+  if(!badge){
+    badge=document.createElement("div");
+    badge.id="lightBadge";
+    badge.style.cssText="position:fixed;left:50%;top:40%;transform:translateX(-50%);padding:10px 16px;font:600 16px sans-serif;background:#fff;color:#191919;border:1px solid #666;border-radius:12px;pointer-events:none;z-index:4";
+    reader.appendChild(badge);
+  }
+  badge.textContent="☀  "+level+"%";
+  clearTimeout(lightTimer);
+}
+function finishLight(e){
+  const drag=lightDrag;
+  lightDrag=null;
+  if(!drag || !drag.active)return;
+  if(e){
+    e.stopImmediatePropagation();
+    if(e.cancelable)e.preventDefault();
+  }
+  lightTimer=setTimeout(()=>{const b=$("lightBadge");if(b)b.remove();},550);
+  put();
+}
+reader.addEventListener("touchstart",e=>{
+  finishLight();
+  if(!s.edgeLight || !loaded || !layer.hidden || !$("tools") || !$("tools").hidden ||
+     e.touches.length!==1 || scale>1 || (window.visualViewport && visualViewport.scale>1.02))return;
+  const t=e.touches[0];
+  if(t.clientX>Math.min(88,Math.max(44,innerWidth*.12)))return;
+  lightDrag={x:t.clientX,y:t.clientY,id:t.identifier};
+},{capture:true,passive:true});
+reader.addEventListener("touchmove",e=>{
+  const d=lightDrag;
+  if(!d)return;
+  const t=e.touches[0];
+  if(e.touches.length!==1 || t.identifier!==d.id || !e.cancelable){finishLight();return;}
+  const dx=Math.abs(t.clientX-d.x), dy=d.y-t.clientY;
+  if(!d.active){
+    if(dx>5 && dx>=Math.abs(dy)){lightDrag=null;return;}
+    if(Math.abs(dy)<6 || Math.abs(dy)<dx*1.25)return;
+    d.active=true;
+    d.base=lightLevel();
+  }
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  const raw=d.base+dy*150/innerHeight;
+  const value=Math.min(100,Math.max(4,Math.round(raw)));
+  if(raw>100 || raw<4){d.base=value;d.y=t.clientY;}
+  if(value!==s.lightLevel || !$("lightBadge")){
+    s.lightLevel=value;
+    paintLight(true);
+  }
+},{capture:true,passive:false});
+reader.addEventListener("touchend",finishLight,{capture:true,passive:false});
+reader.addEventListener("touchcancel",()=>finishLight(),true);
+
 async function show(i, p = 0, anchor) {
   if (!cur) return;
   const seq = ++renderID;
@@ -913,6 +989,7 @@ async function show(i, p = 0, anchor) {
       ? '<div class="band" style="bottom:6px" id=band></div>'
       : "") +
     "<div id=tools hidden></div>";
+  paintLight();
   view = $("paper");
   let v = view;
   let x0, y0, when;
