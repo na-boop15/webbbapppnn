@@ -305,13 +305,13 @@ function draw() {
     recent = a.filter((b) => b.last).sort((a, b) => b.last - a.last),
     h = "";
   if (!page) {
-    h = recent.length ? "<h2>이어 읽기</h2>" + hero(recent[0]) : "";
+    h = recent.length ? "<h2 class=homeTitle>이어 읽기</h2>" + hero(recent[0]) : "";
     if (recent.length > 1)
       h +=
         btn("최근 읽은 책　›", "go(1,5)", "active pad") +
         grid(recent.slice(1, s.cols + 1));
     h += a.length
-      ? '<h2 onclick="go(1)">최근 추가한 책　›</h2>' + grid(a.slice(0, s.cols))
+      ? '<h2 class=homeTitle onclick="go(1)">최근 추가한 책　›</h2>' + grid(a.slice(0, s.cols))
       : empty();
   } else if (page === 1) {
     if (!sub)
@@ -518,7 +518,8 @@ function settings() {
     row("서재 설정", "prefs(0)") +
     row("사용자 글꼴", "prefs(1)") +
     "<h3>독서</h3>" +
-    check("왼쪽 쓸어 밝기 조절", "edgeLight") +
+    check("전체 화면 쓸어 밝기 조절", "edgeLight") +
+    (s.edgeLight ? "<small>페이지 모드에서는 어디서든 위아래로 쓸어 보세요. 세로 스크롤 중에는 잠깐 누른 뒤 쓸거나 왼쪽 가장자리에서 바로 쓸면 돼요.</small>" : "") +
     (s.lightLevel!=null ? row("독서 밝기 초기화","s.lightLevel=null;put();draw()",s.lightLevel+"%") : "") +
     row("소설 뷰어", "prefs(2)") +
     row("만화 뷰어", "prefs(3)") +
@@ -593,7 +594,7 @@ function prefs(i) {
         .join("");
   if (i === 9)
     h =
-      '<div class="center pad"><img width="108" src="logo.png"><br><img style="width:50%;max-width:220px" src="sleep.png"><p class="active" style="font-family:Pret;font-size:18px">나만의 작은 서재</p><small>Ra:um Web 1.2 · EPUB · TXT · ZIP</small></div>' +
+      '<div class="center pad"><img width="108" src="logo.png"><br><img style="width:50%;max-width:220px" src="sleep.png"><p class="active" style="font-family:Pret;font-size:18px">나만의 작은 서재</p><small>Ra:um Web 1.3 · EPUB · TXT · ZIP</small></div>' +
       row("Pretendard · SIL OFL", "licenseText('OFL')") +
       "<p class=sub>" +
       (offline

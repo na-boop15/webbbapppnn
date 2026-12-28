@@ -302,7 +302,8 @@ section header {
 #toast {
   z-index: 20;
   inset: auto 6% 11%;
-  background: #273124;
+  background: rgba(0,0,0,.73);
+  border: 0;
   color: white;
   border-radius: 8px;
   padding: 14px;
@@ -548,3 +549,6 @@ textarea {
     max-width: 620px;
   }
 }
+
+main h2.homeTitle { font: inherit; font-weight: bold; color: var(--g); }
+#toast { background: rgba(0,0,0,.73); color: white; border: 0; }

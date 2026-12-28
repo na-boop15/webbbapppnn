@@ -920,7 +920,7 @@ function paintLight(showValue=false) {
   if(!badge){
     badge=document.createElement("div");
     badge.id="lightBadge";
-    badge.style.cssText="position:fixed;left:50%;top:40%;transform:translateX(-50%);padding:10px 16px;font:600 16px sans-serif;background:#fff;color:#191919;border:1px solid #666;border-radius:12px;pointer-events:none;z-index:4";
+    badge.style.cssText="position:fixed;left:50%;top:40%;transform:translateX(-50%);padding:10px 16px;font:600 16px Pret,sans-serif;background:rgba(0,0,0,.73);color:white;border:0;border-radius:12px;pointer-events:none;z-index:4";
     reader.appendChild(badge);
   }
   badge.textContent="☀  "+level+"%";
@@ -942,8 +942,10 @@ reader.addEventListener("touchstart",e=>{
   if(!s.edgeLight || !loaded || !layer.hidden || !$("tools") || !$("tools").hidden ||
      e.touches.length!==1 || scale>1 || (window.visualViewport && visualViewport.scale>1.02))return;
   const t=e.touches[0];
-  if(t.clientX>Math.min(88,Math.max(44,innerWidth*.12)))return;
-  lightDrag={x:t.clientX,y:t.clientY,id:t.identifier};
+  const edge=t.clientX<=Math.min(88,Math.max(44,innerWidth*.12));
+  const scrollable=scrollMode() || (comic && cur.fit && view.scrollHeight>view.clientHeight+2);
+  lightDrag={x:t.clientX,y:t.clientY,id:t.identifier,
+    readyAt:performance.now()+(scrollable && !edge ? 250 : 0)};
 },{capture:true,passive:true});
 reader.addEventListener("touchmove",e=>{
   const d=lightDrag;
@@ -952,6 +954,11 @@ reader.addEventListener("touchmove",e=>{
   if(e.touches.length!==1 || t.identifier!==d.id || !e.cancelable){finishLight();return;}
   const dx=Math.abs(t.clientX-d.x), dy=d.y-t.clientY;
   if(!d.active){
+    // Keep a normal scroll native once it has started.
+    if(performance.now()<d.readyAt){
+      if(dx>4 || Math.abs(dy)>4)lightDrag=null;
+      return;
+    }
     if(dx>5 && dx>=Math.abs(dy)){lightDrag=null;return;}
     if(Math.abs(dy)<6 || Math.abs(dy)<dx*1.25)return;
     d.active=true;

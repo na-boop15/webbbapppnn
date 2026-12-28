@@ -1,4 +1,4 @@
-const version = "raum-shell-5";
+const version = "raum-shell-6";
 const shell = [
   "./",
   "./index.html",
