@@ -552,3 +552,10 @@ textarea {
 
 main h2.homeTitle { font: inherit; font-weight: bold; color: var(--g); }
 #toast { background: rgba(0,0,0,.73); color: white; border: 0; }
+
+html, body, #reader, #paper { overscroll-behavior: none; }
+#reader.paging, #reader.paging #paper.comic {
+  overflow: hidden;
+  touch-action: pinch-zoom;
+}
+#paper.comic img { -webkit-user-drag: none; -webkit-touch-callout: none; }

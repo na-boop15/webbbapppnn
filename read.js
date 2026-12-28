@@ -851,6 +851,7 @@ function leave() {
   cur = null;
   loaded = false;
   finishLight();
+  reader.classList.remove("paging");
   reader.hidden = true;
   if(lightBridge)lightBridge.set(-1);
   reader.innerHTML = "";
@@ -910,17 +911,17 @@ function paintLight(showValue=false) {
   if(!shade){
     shade=document.createElement("div");
     shade.id="lightShade";
-    shade.style.cssText="position:fixed;left:0;top:0;bottom:0;right:0;background:black;pointer-events:none;z-index:2";
+    shade.style.cssText="position:absolute;inset:0;pointer-events:none;z-index:2";
     reader.appendChild(shade);
   }
   shade.hidden=!!lightBridge || level<0 || level===100;
-  shade.style.opacity=String(.84*(1-Math.max(0,level)/100));
+  shade.style.backgroundColor="rgba(0,0,0,"+(.84*(1-Math.max(0,level)/100))+")";
   if (!showValue) return;
   let badge=$("lightBadge");
   if(!badge){
     badge=document.createElement("div");
     badge.id="lightBadge";
-    badge.style.cssText="position:fixed;left:50%;top:40%;transform:translateX(-50%);padding:10px 16px;font:600 16px Pret,sans-serif;background:rgba(0,0,0,.73);color:white;border:0;border-radius:12px;pointer-events:none;z-index:4";
+    badge.style.cssText="position:absolute;left:50%;top:40%;transform:translateX(-50%);padding:10px 16px;font:600 16px Pret,sans-serif;background:rgba(0,0,0,.73);color:white;border:0;border-radius:12px;pointer-events:none;z-index:4";
     reader.appendChild(badge);
   }
   badge.textContent="☀  "+level+"%";
@@ -942,29 +943,25 @@ reader.addEventListener("touchstart",e=>{
   if(!s.edgeLight || !loaded || !layer.hidden || !$("tools") || !$("tools").hidden ||
      e.touches.length!==1 || scale>1 || (window.visualViewport && visualViewport.scale>1.02))return;
   const t=e.touches[0];
-  const edge=t.clientX<=Math.min(88,Math.max(44,innerWidth*.12));
-  const scrollable=scrollMode() || (comic && cur.fit && view.scrollHeight>view.clientHeight+2);
-  lightDrag={x:t.clientX,y:t.clientY,id:t.identifier,
-    readyAt:performance.now()+(scrollable && !edge ? 250 : 0)};
+  if (!cur || !view || scrollMode() ||
+      (comic && cur.fit && view.scrollHeight>view.clientHeight+2)) return;
+  lightDrag={x:t.clientX,y:t.clientY,id:t.identifier};
 },{capture:true,passive:true});
 reader.addEventListener("touchmove",e=>{
   const d=lightDrag;
   if(!d)return;
   const t=e.touches[0];
-  if(e.touches.length!==1 || t.identifier!==d.id || !e.cancelable){finishLight();return;}
+  if(!cur || scrollMode() || e.touches.length!==1 || t.identifier!==d.id){finishLight();return;}
   const dx=Math.abs(t.clientX-d.x), dy=d.y-t.clientY;
   if(!d.active){
-    // Keep a normal scroll native once it has started.
-    if(performance.now()<d.readyAt){
-      if(dx>4 || Math.abs(dy)>4)lightDrag=null;
-      return;
-    }
+    // Cancel Safari's pull gesture on the first vertical movement.
+    if(e.cancelable && Math.abs(dy)>dx)e.preventDefault();
     if(dx>5 && dx>=Math.abs(dy)){lightDrag=null;return;}
     if(Math.abs(dy)<6 || Math.abs(dy)<dx*1.25)return;
     d.active=true;
     d.base=lightLevel();
   }
-  e.preventDefault();
+  if(e.cancelable)e.preventDefault();
   e.stopImmediatePropagation();
   const raw=d.base+dy*150/innerHeight;
   const value=Math.min(100,Math.max(4,Math.round(raw)));
@@ -979,6 +976,7 @@ reader.addEventListener("touchcancel",()=>finishLight(),true);
 
 async function show(i, p = 0, anchor) {
   if (!cur) return;
+  finishLight();
   const seq = ++renderID;
   loaded = false;
   part = Math.max(0, Math.min(i, (comic ? pics : chapters).length - 1));
@@ -999,6 +997,7 @@ async function show(i, p = 0, anchor) {
   paintLight();
   view = $("paper");
   let v = view;
+  reader.classList.toggle("paging", !scrollMode() && scale===1 && !(comic && cur.fit));
   let x0, y0, when;
   let bottomAtStart = false;
   v.ontouchstart = (e) => {
