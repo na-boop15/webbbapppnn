@@ -151,7 +151,11 @@ function showImage(el, path, thumb = false) {
       }
     } catch {
       if (!el.isConnected) return;
-      if (thumb) el.src = "default.png";
+      if (thumb) {
+        el.src = "default.png";
+        const control=el.parentElement?.querySelector(".addArt");
+        if(control)control.hidden=false;
+      }
       else {
         el.alt = "그림을 불러올 수 없어요.";
         msg("이미지를 열 수 없어요.");

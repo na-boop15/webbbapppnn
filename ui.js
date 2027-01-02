@@ -162,6 +162,7 @@ function modal(t, h) {
   layer.firstChild.scrollTop = 0;
 }
 function hide() {
+  artwork=null;
   layer.hidden = true;
   layer.innerHTML = "";
   testing = false;
@@ -233,20 +234,21 @@ function hero(b) {
     '%"></div></div><button class="primary">계속 읽기</button></div></div>'
   );
 }
-function cover(b, count = 0) {
-  return (
+function coverPath(b){
+ if(b.cover)return url(b.cover)+"&mode=small";
+ if(b.img)return url(b.id,b.img)+"&mode=small";
+ return b.type==="ZIP"?url(b.id)+"&mode=cover":"default.png";
+}
+function cover(b,count=0,edit=false){
+ const group=count>1,info=group&&seriesInfo(b.series);
+ const src=info?.cover?url(info.cover)+"&mode=small":coverPath(group?members(b.series)[0]:b);
+ const total=group?count:b.volCount||0;
+ const add=edit?('<button class="addArt" aria-label="표지 추가" '+(src==="default.png"?"":"hidden")+
+   ' onclick="'+esc("event.stopPropagation();coverMenu('"+b.id+"',"+group+")")+'">＋</button>'):"";
+ return (
     '<div class="book"><div class="cover"><img loading="lazy" alt="" src="default.png" data-picture="' +
-    esc(
-      b.cover
-        ? url(b.cover) + "&mode=small"
-        : b.img
-          ? url(b.id, b.img) + "&mode=small"
-          : b.type === "ZIP"
-            ? url(b.id) + "&mode=cover"
-            : "default.png",
-    ) +
-    '" onerror="this.onerror=null;this.src=\'default.png\'">' +
-    (count > 1 ? '<span class="badge">총 ' + count + "권</span>" : "") +
+    esc(src) + '">' +add+
+    ((group||b.type==="ZIP")?'<span class="badge" '+(group?"":'data-vol="'+b.id+'" ')+(total>1?"":"hidden")+'>총 '+total+'권</span>':"") +
     "</div>" +
     (s.progress && b.pct
       ? '<div class="track"><div style="width:' + b.pct + '%"></div></div>'
@@ -274,7 +276,7 @@ function grid(a, group = false) {
           "'," +
           n +
           ')">' +
-          cover(b, n) +
+          cover(b, n, true) +
           '</div><div class="caption"><label onclick="selectBook(\'' +
           b.id +
           "'," +
@@ -282,8 +284,10 @@ function grid(a, group = false) {
           ')">' +
           (s.title ? esc(n > 1 ? b.series : b.title) : "") +
           "</label>" +
-          btn("⋮", "details('" + b.id + "')") +
-          "</div></div>"
+          btn("⋮", (n>1?"manageSeries":"details")+"('" + b.id + "')") +
+          "</div>" +
+          (n>1||b.volCount>1?'<small class="seriesCount">'+progressText(b,n)+'</small>':"")+
+          "</div>"
         );
       })
       .join("") +
@@ -292,7 +296,7 @@ function grid(a, group = false) {
 }
 function selectBook(id, n) {
   if (n > 1) {
-    sub = "@" + book(id).series;
+    filter=""; sub = "@" + book(id).series;
     draw();
   } else read(id);
 }
@@ -363,14 +367,18 @@ function draw() {
     }
     if (tab !== 1 || sub) {
       if (filter) a = a.filter((b) => b.type === filter);
-      if (sub[0] === "@" || s.sort === "제목순")
+      if(sub[0]==="@"){
+        a.sort(compareBook);
+        h+=seriesPanel(a);
+      } else if (s.sort === "제목순")
         a.sort((x, y) => natural(x.title, y.title));
       else if (s.sort === "최근 읽은 순")
         a.sort((x, y) => (y.last || 0) - (x.last || 0));
       h +=
         '<div class="row" style="margin-bottom:15px"><small class="grow">' +
         a.length +
-        '권</small><select onchange="filter=this.value;draw()">' +
+        '권</small>' + (!sub && tab===0 && a.length>1 ? btn("묶기","setMembers()","active") : "") +
+        '<select onchange="filter=this.value;draw()">' +
         ["", "EPUB", "TXT", "ZIP"]
           .map(
             (x) =>
@@ -384,10 +392,10 @@ function draw() {
           )
           .join("") +
         "</select>" +
-        btn(
+        (sub[0]==="@" ? (a.length?btn("권 순서","arrange('"+a[0].id+"')","active"):"") : btn(
           (s.sort || "최근 추가순") + " ⌄",
           "modal('정렬',choice('정렬','sort',['최근 추가순','최근 읽은 순','제목순'],'draw()'))",
-        ) +
+        )) +
         "</div>" +
         (a.length ? grid(a, !sub && tab === 0) : empty());
     }
@@ -440,7 +448,9 @@ function details(id) {
       " · " +
       Math.max(0, N.size(id) / 1048576).toFixed(1) +
       " MB</small></div></div>" +
-      btn("표지 변경", "N.pick('cover')", "line") +
+      btn("표지 편집","coverMenu('"+b.id+"')","line") +
+      (b.volCount>1?row("권 순서 · 누락 확인","arrange('"+b.id+"',true)",progressText(b,0)):"") +
+      (b.series&&members(b.series).length>1?row("시리즈 관리","manageSeries('"+b.id+"')"):"") +
       ["title", "author", "series"]
         .map(
           (k, i) =>
@@ -594,7 +604,7 @@ function prefs(i) {
         .join("");
   if (i === 9)
     h =
-      '<div class="center pad"><img width="108" src="logo.png"><br><img style="width:50%;max-width:220px" src="sleep.png"><p class="active" style="font-family:Pret;font-size:18px">나만의 작은 서재</p><small>Ra:um Web 1.4 · EPUB · TXT · ZIP</small></div>' +
+      '<div class="center pad"><img width="108" src="logo.png"><br><img style="width:50%;max-width:220px" src="sleep.png"><p class="active" style="font-family:Pret;font-size:18px">나만의 작은 서재</p><small>Ra:um Web 1.5 · EPUB · TXT · ZIP</small></div>' +
       row("Pretendard · SIL OFL", "licenseText('OFL')") +
       "<p class=sub>" +
       (offline
@@ -802,6 +812,7 @@ async function commitBooks() {
     try {
       if (x.type === "ZIP") {
         const list = await names(x);
+        x.volCount=volumesIn(list).length;
         x.img = imageList(list)[0];
         if (!x.img && !volumesIn(list).length) throw Error();
       }
@@ -852,6 +863,7 @@ function start() {
     put();
   }
   draw();
+  scanVolumes();
   setTimeout(
     () => {
       $("splash").hidden = true;

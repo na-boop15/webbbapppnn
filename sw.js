@@ -1,4 +1,4 @@
-const version = "raum-shell-7";
+const version = "raum-shell-8";
 const shell = [
   "./",
   "./index.html",
@@ -7,6 +7,8 @@ const shell = [
   "./ui.css",
   "./ui.js",
   "./read.js",
+  "./series.js",
+  "./covers.js",
   "./zip.js",
   "./mobile.js",
   "./Pretendard-Regular.woff",
@@ -22,7 +24,7 @@ self.oninstall = (e) =>
   e.waitUntil(
     (async () => {
       const cache = await caches.open(version);
-      await cache.addAll(shell);
+      await cache.addAll(shell.map(url=>new Request(url,{cache:"reload"})));
       await self.skipWaiting();
     })(),
   );

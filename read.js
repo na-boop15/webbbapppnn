@@ -64,7 +64,7 @@ function chooseVolume() {
     volumes
       .map((v, i) =>
         btn(
-          esc(v.title),
+          (cur.readVolumes?.includes(v.path)?"✓ ":"")+esc(v.title),
           "hide();switchVolume(" + i + ")",
           "wide " + (i === volumeNo ? "on" : ""),
         ),
@@ -761,6 +761,12 @@ function record() {
       ),
     ),
   );
+  if(comic && volumes.length && volumes[volumeNo] && (
+    cur.web ? (+view.firstChild.lastChild.dataset.index===len-1 && view.scrollTop+view.clientHeight>=view.scrollHeight-2)
+    : part+((cur.double&&(!cur.solo||part!==0))?2:1)>=len)){
+    cur.readVolumes ||= [];
+    if(!cur.readVolumes.includes(volumes[volumeNo].path))cur.readVolumes.push(volumes[volumeNo].path);
+  }
   if (volumes.length)
     cur.pct = Math.max(
       1,
@@ -809,7 +815,8 @@ async function read(id) {
     if (comic) {
       const list = await names(b);
       if (token !== opening) return;
-      volumes = volumesIn(list);
+      volumes = orderedParts(b,list);
+      b.volCount=volumes.length;
       if (volumes.length) {
         if (b.nextVol == null) b.nextVol = true;
         app.hidden = true;
@@ -893,7 +900,7 @@ function toggleTools() {
     '</div><div class="bar">' +
     btn(comic ? "미리보기" : "목차", "toc()") +
     btn("책갈피", "records(false)") +
-    (comic ? "" : btn("노트", "records(true)") + btn("글꼴", "options(0)")) +
+    (comic ? btn("표지","currentArt()") : btn("노트", "records(true)") + btn("글꼴", "options(0)")) +
     btn("설정", "options(1)") +
     "</div></div>";
 }
@@ -1247,7 +1254,7 @@ function jump(d) {
           .filter(
             (b) => !b.trash && b.type === "ZIP" && b.series === cur.series,
           )
-          .sort((x, y) => natural(x.title, y.title)),
+          .sort(compareBook),
         b = a[a.indexOf(cur) + 1];
       if (b) {
         read(b.id);
